@@ -15,7 +15,7 @@
 # publish.yml's own events, so this call is the only publish path.
 #
 # Manual publish: workflow_dispatch publishes the current main without creating
-# a release. Trusted publishing validates the calling workflow, so every publish
+# a release. The publish job is skipped on any other ref. Trusted publishing validates the calling workflow, so every publish
 # goes through this file (the trusted-publisher entry names release-please.yml).
 
 name: Release Please
@@ -52,8 +52,11 @@ jobs:
 
   publish:
     needs: release-please
+    # Publish only from main. Without the ref check, a workflow_dispatch from any
+    # branch publishes that branch's code under the trusted publisher identity.
     if: >-
-      always() && !cancelled() && (github.event_name == 'workflow_dispatch' ||
+      always() && !cancelled() && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
       (needs.release-please.result == 'success' && needs.release-please.outputs.release_created == 'true'))
     uses: ./.github/workflows/publish.yml
     with:

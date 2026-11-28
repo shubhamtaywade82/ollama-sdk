@@ -62,6 +62,6 @@ Versions and `CHANGELOG.md` are produced by release-please (ADR 0040, ADR 0042).
    Every check must print `PASS` or `SKIP`. Any `FAIL` blocks the release. `--offline` skips the registry checks (C3 and the `latest` comparison in C4).
 4. Merge the release PR. The release is created and published automatically through npm trusted publishing. No npm token is used.
 
-Manual publish: **Actions → Release Please → Run workflow**. It publishes the version in `package.json` at the selected ref. Run it from `main` only. Until the branch guard on the publish job lands (a follow-up to ADR 0042), a run from any other branch publishes that branch's code.
+Manual publish: **Actions → Release Please → Run workflow**. It publishes the version in `package.json` on `main`. The publish job is skipped for any other ref, so a run from a feature branch publishes nothing.
 
 Automated fixes are intentionally limited to deterministic formatter and linter transformations. Type errors, test failures, security findings, and behavior changes require diagnosis and review.

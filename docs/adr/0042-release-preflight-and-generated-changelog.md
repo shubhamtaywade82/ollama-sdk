@@ -9,7 +9,7 @@ ADR 0040 kept `CHANGELOG.md` hand-written and asked for a `## [Unreleased]` rena
 
 The release gate also diverged from CI on `main`. `verify:release` ran the plain test script, so coverage thresholds were not enforced there. It did not run the consumer tarball smoke test that CI's `package` job runs. The publish job does not wait for CI on the merge commit. The inline smoke test in `ci.yml` covered six of the nine declared entry points.
 
-A release-readiness review of the live publish path is tracked separately. Its open items are a branch guard on manual dispatch, separating the OIDC-bearing publish job from the test run, and environment scoping. Those depend on an OIDC canary and are not part of this decision.
+A release-readiness review of the live publish path is tracked separately. The branch guard on manual dispatch (P2.1) is applied with this decision. The remaining open items are separating the OIDC-bearing publish job from the test run, environment scoping and post-publish verification. Those depend on an OIDC canary and are not part of this decision.
 
 ## Decisions
 
@@ -18,6 +18,7 @@ A release-readiness review of the live publish path is tracked separately. Its o
 3. **Tarball consumer smoke test lives in `scripts/verify-tarball.sh`** (`npm run verify:tarball`). CI's `package` job and the release gate both run it. It loads every `exports` subpath through both the `import` and `require` conditions.
 4. **The release gate uses `test:coverage`**, which matches the coverage thresholds that CI enforces on `main`.
 5. **Version selection stays with release-please.** No `release:patch|minor|major` commands. A forced version uses the existing `Release-As:` footer.
+6. **The publish job is gated to `main`** (`release-please.yml`, `publish` job `if:`). A `workflow_dispatch` from any other ref skips it. This is the only change to the publish path in this ADR. Splitting the OIDC-bearing publish job from the test run, environment scoping and post-publish verification still require an OIDC canary first and are a follow-up. `test/release/workflow-guards.test.ts` pins the guard.
 
 ## Consequences
 
