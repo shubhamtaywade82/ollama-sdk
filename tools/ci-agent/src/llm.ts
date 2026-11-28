@@ -17,11 +17,13 @@ export interface StructuredLlmOptions<T> {
 }
 
 export async function callStructuredLlm<T>(options: StructuredLlmOptions<T>): Promise<T> {
+  const timeoutMs = process.env.OLLAMA_TIMEOUT_MS ? Number(process.env.OLLAMA_TIMEOUT_MS) : 180_000;
+
   const client = new OllamaClient({
     baseUrl: options.baseUrl ?? process.env.OLLAMA_HOST ?? 'https://ollama.com',
     apiKey: options.apiKey ?? process.env.OLLAMA_API_KEY,
     fetch: options.fetch,
-    timeoutMs: 60_000,
+    timeoutMs,
   });
 
   // Prompt-enforced JSON schema is used because Ollama Cloud rejects wire format parameter

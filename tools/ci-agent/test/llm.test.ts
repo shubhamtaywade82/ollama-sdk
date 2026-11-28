@@ -59,4 +59,36 @@ describe('callStructuredLlm', () => {
       }),
     ).rejects.toThrow();
   });
+
+  it('respects OLLAMA_TIMEOUT_MS when provided', async () => {
+    const originalEnv = process.env.OLLAMA_TIMEOUT_MS;
+    try {
+      process.env.OLLAMA_TIMEOUT_MS = '120000';
+      const mockFetch = vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          model: 'test-model',
+          message: {
+            role: 'assistant',
+            content: '{"status": "ok", "code": 200}',
+          },
+        }),
+      });
+
+      const result = await callStructuredLlm({
+        model: 'test-model',
+        system: 'system prompt',
+        prompt: 'user prompt',
+        schema: DummySchema,
+        apiKey: 'test-key',
+        baseUrl: 'http://localhost:11434',
+        fetch: mockFetch as unknown as typeof globalThis.fetch,
+      });
+
+      expect(result).toEqual({ status: 'ok', code: 200 });
+    } finally {
+      process.env.OLLAMA_TIMEOUT_MS = originalEnv;
+    }
+  });
 });

@@ -47,6 +47,7 @@ jobs:
 
       - name: Run Review Agent
         if: steps.guard.outputs.available == 'true'
+        continue-on-error: true
         run: npx tsx tools/ci-agent/src/review.ts
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

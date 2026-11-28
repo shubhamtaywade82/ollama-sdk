@@ -74,7 +74,11 @@ export async function runReview(): Promise<void> {
     const promptText = SYSTEM_PROMPT + chunk.file + chunk.diff;
     estimatedInputTokens += estimateInputTokens(promptText);
     modelUsage.set(selectedModel, (modelUsage.get(selectedModel) ?? 0) + 1);
-    findings.push(...(await reviewChunk(chunk, selectedModel)));
+    try {
+      findings.push(...(await reviewChunk(chunk, selectedModel)));
+    } catch (chunkError) {
+      console.warn(`Review of ${chunk.file} timed out or failed: ${(chunkError as Error).message}`);
+    }
   }
 
   const renderedFindings = findings.slice(0, 12);
@@ -137,9 +141,28 @@ export async function runReview(): Promise<void> {
   );
 }
 
+async function postFailureNotice(err: unknown): Promise<void> {
+  const repo = process.env.GITHUB_REPOSITORY;
+  const prNumber = Number(process.env.PR_NUMBER);
+  const token = process.env.GH_TOKEN;
+  if (!repo || !token || !Number.isSafeInteger(prNumber) || prNumber <= 0) {
+    return;
+  }
+  const message = (err as Error)?.message ?? String(err);
+  const notice = [
+    '<!-- ollama-ci-agent-review -->',
+    '## Ollama Cloud PR Review',
+    '',
+    `⚠️ *AI review was skipped due to an upstream model error: ${message}. Deterministic CI checks are authoritative.*`,
+  ].join('\n');
+  await upsertReviewSummary(repo, prNumber, notice, token);
+}
+
 if (process.env.NODE_ENV !== 'test') {
-  runReview().catch((err) => {
+  runReview().catch(async (err) => {
     console.error('Review failed:', err);
-    process.exit(1);
+    await postFailureNotice(err).catch(() => {});
+    // AI review is advisory only; do not fail CI job on model timeouts
+    process.exit(0);
   });
 }
