@@ -124,6 +124,7 @@ export {
   type HttpRequestOptions,
   type FetchLike,
   type HttpBody,
+  type BinaryBody,
 } from './transport/http.js';
 
 export type { RequestRunner } from './transport/runner.js';
@@ -619,6 +620,8 @@ export {
   type AnswerFor,
   type SystemOneRequest,
   type SystemOneResponse,
+  type SystemOneRequestBase,
+  type SystemOneResponseBase,
   type SystemOneContent,
   type SystemOneQuestion,
   type SystemOneChoiceQuestion,
