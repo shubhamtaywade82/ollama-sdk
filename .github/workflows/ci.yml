@@ -128,20 +128,9 @@ jobs:
         run: npm run verify:consumer-types
 
       - name: Verify consumer tarball installation and module resolution
-        run: |
-          TARBALL=$(npm pack --pack-destination /tmp | tail -n 1)
-          mkdir -p /tmp/consumer
-          cd /tmp/consumer
-          echo '{"name":"consumer","version":"1.0.0"}' > package.json
-          npm install "/tmp/${TARBALL}"
-          node -e "const { OllamaClient } = require('@nemesis-oss/ollama-sdk'); if (typeof OllamaClient !== 'function') throw new Error('CJS entry broken');"
-          node --input-type=module -e "import { OllamaClient } from '@nemesis-oss/ollama-sdk'; if (typeof OllamaClient !== 'function') throw new Error('ESM entry broken');"
-          node --input-type=module -e "import { connectStdioMcpClient } from '@nemesis-oss/ollama-sdk/mcp/stdio'; if (typeof connectStdioMcpClient !== 'function') throw new Error('MCP stdio entry broken');"
-          node --input-type=module -e "import { connectMcpHttpClient, connectStreamableHttpMcpClient } from '@nemesis-oss/ollama-sdk/mcp/http'; if (typeof connectMcpHttpClient !== 'function' || typeof connectStreamableHttpMcpClient !== 'function') throw new Error('MCP HTTP entry broken');"
-          node --input-type=module -e "import { OllamaRuntime } from '@nemesis-oss/ollama-sdk/generated/runtime'; if (typeof OllamaRuntime !== 'function') throw new Error('generated/runtime entry broken');"
-          node --input-type=module -e "import { NativeApi } from '@nemesis-oss/ollama-sdk/generated/api'; if (typeof NativeApi !== 'function') throw new Error('generated/api entry broken');"
-          node --input-type=module -e "import { ChatRequestSchema } from '@nemesis-oss/ollama-sdk/generated/models/schemas'; if (typeof ChatRequestSchema !== 'object') throw new Error('generated/models/schemas entry broken');"
-          node --input-type=module -e "import { listGeneratedOllamaTools } from '@nemesis-oss/ollama-sdk/mcp/generated'; if (typeof listGeneratedOllamaTools !== 'function') throw new Error('mcp/generated entry broken');"
+        # Shared with the release gate (`npm run verify:tarball`): installs the
+        # packed tarball into a clean project and loads every declared export.
+        run: npm run verify:tarball
 
   contract-parity:
     runs-on: ubuntu-latest
