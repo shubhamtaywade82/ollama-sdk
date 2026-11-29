@@ -46,13 +46,18 @@ function pack(files: readonly string[], overrides: Partial<PackSummary> = {}): P
   return { packedBytes: 1_179_218, unpackedBytes: 5_115_980, files, ...overrides };
 }
 
+/**
+ * A fixed fixture version. Deriving it from the repository made "every check passes"
+ * depend on the repository being on a stable release, so it failed on a prerelease branch.
+ */
+const fixtureVersion = '1.0.0';
 const okRegistry: RegistryState = { kind: 'ok', versionPublished: false, latestVersion: '0.0.1' };
 
 function inputs(overrides: Partial<ReleaseInputs> = {}): ReleaseInputs {
   return {
-    version: realVersion,
+    version: fixtureVersion,
     packageJson: realPackageJson,
-    manifestVersion: realVersion,
+    manifestVersion: fixtureVersion,
     pack: pack(realTarballFiles()),
     tag: 'latest',
     expectTag: undefined,
@@ -99,6 +104,23 @@ describe('parseVersion and compareVersions', () => {
     expect(() => parseVersion('v1.2.3')).toThrow(/not a semantic version/);
     expect(() => parseVersion('1.2')).toThrow(/not a semantic version/);
     expect(() => parseVersion('01.2.3')).toThrow(/not a semantic version/);
+  });
+
+  it('rejects prerelease identifiers that SemVer forbids', () => {
+    expect(() => parseVersion('1.0.0-01')).toThrow(/not a semantic version/);
+    expect(() => parseVersion('1.0.0-alpha.01')).toThrow(/not a semantic version/);
+    expect(() => parseVersion('1.0.0-a..b')).toThrow(/not a semantic version/);
+    expect(() => parseVersion('1.0.0-a.')).toThrow(/not a semantic version/);
+    expect(() => parseVersion('1.0.0-')).toThrow(/not a semantic version/);
+  });
+
+  it('accepts valid prerelease identifiers and build metadata', () => {
+    expect(parseVersion('1.0.0-0').prerelease).toEqual(['0']);
+    expect(parseVersion('1.0.0-0A.x-y').prerelease).toEqual(['0A', 'x-y']);
+    expect(parseVersion('1.0.0-alpha.1+build.5').prerelease).toEqual(['alpha', '1']);
+    expect(parseVersion('1.0.0+build.01').prerelease).toEqual([]);
+    // A hyphen-only identifier is valid under the SemVer grammar.
+    expect(parseVersion('1.0.0--').prerelease).toEqual(['-']);
   });
 });
 
@@ -301,7 +323,7 @@ describe('C9 clean working tree', () => {
 
 describe('evaluateReleaseChecks', () => {
   it('passes every check for a clean, unpublished, forward release', () => {
-    const results = evaluateReleaseChecks(inputs({ expectTag: `v${realVersion}` }));
+    const results = evaluateReleaseChecks(inputs({ expectTag: `v${fixtureVersion}` }));
     expect(results.map((check) => check.id)).toEqual([
       'C1',
       'C2',
@@ -325,7 +347,7 @@ describe('evaluateReleaseChecks', () => {
 
   it('reports C3 when the version already exists (A4)', () => {
     const results = evaluateReleaseChecks(
-      inputs({ registry: { kind: 'ok', versionPublished: true, latestVersion: realVersion } }),
+      inputs({ registry: { kind: 'ok', versionPublished: true, latestVersion: fixtureVersion } }),
     );
     expect(statusOf(results, 'C3')).toBe('FAIL');
   });
@@ -526,15 +548,17 @@ describe('runReleaseCheck with the real repository layout', () => {
     };
   }
 
-  it('passes offline with C3 and C4 skipped and no failures', () => {
+  it('passes offline on a non-latest tag with C3 skipped and no failures', () => {
+    // Tag next, so the result does not depend on whether the repository version is a
+    // prerelease. A prerelease on latest is covered by the C4 unit tests.
     const results = runReleaseCheck(
-      { tag: 'latest', expectTag: undefined, offline: true, ci: false },
+      { tag: 'next', expectTag: undefined, offline: true, ci: false },
       ROOT,
       fakeToolchain({}),
     );
     expect(results.filter((check) => check.status === 'FAIL')).toEqual([]);
     expect(statusOf(results, 'C3')).toBe('SKIP');
-    expect(statusOf(results, 'C4')).toBe('SKIP');
+    expect(statusOf(results, 'C4')).toBe('PASS');
   });
 
   it('fails C9 when the tree is dirty and CI mode is off', () => {

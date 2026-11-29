@@ -38,18 +38,13 @@ function publishJob(): Job {
 }
 
 describe('release-please.yml publish job', () => {
-  it('is gated on the main branch before any other condition (P2.1 ref guard)', () => {
-    // Folded `>-` scalars join lines with single spaces, so the expression is one line.
-    expect(publishJob().if).toMatch(
-      /^always\(\) && !cancelled\(\) && github\.ref == 'refs\/heads\/main' &&/,
+  it('is gated on main, and the main check governs the whole condition (P2.1 ref guard)', () => {
+    // An exact match, not a substring or prefix check. Folded `>-` scalars join lines
+    // with single spaces, so the expression is one line. A top-level `||` or a regrouped
+    // condition changes the string and fails this test.
+    expect(publishJob().if).toBe(
+      "always() && !cancelled() && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (needs.release-please.result == 'success' && needs.release-please.outputs.release_created == 'true'))",
     );
-  });
-
-  it('still requires either a manual dispatch or a successful release creation', () => {
-    const condition = publishJob().if ?? '';
-    expect(condition).toContain("github.event_name == 'workflow_dispatch'");
-    expect(condition).toContain("needs.release-please.result == 'success'");
-    expect(condition).toContain("needs.release-please.outputs.release_created == 'true'");
   });
 
   it('delegates to the reusable publish workflow', () => {

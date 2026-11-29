@@ -47,9 +47,14 @@ const DIST_TAG_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9._-]*$/;
 const SECRET_PATH_PATTERN =
   /(^|\/)(\.env(\..*)?|\.npmrc|credentials[^/]*|[^/]*\.(pem|key|p12|pfx))$/i;
 
-/** Semantic Version 2.0.0, without the build-metadata-only edge cases npm rejects anyway. */
+/**
+ * Semantic Version 2.0.0. A prerelease is one or more dot-separated identifiers.
+ * A numeric identifier has no leading zero, and no identifier is empty. Build
+ * metadata is dot-separated, non-empty identifiers. A hyphen-only identifier
+ * such as `1.0.0--` is valid under the spec, so it is accepted.
+ */
 const SEMVER_PATTERN =
-  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/;
+  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
 
 /** npm reports a missing package or version as E404 / "No match found". */
 const NOT_FOUND_PATTERN = /E404|No match found|404 Not Found/i;
