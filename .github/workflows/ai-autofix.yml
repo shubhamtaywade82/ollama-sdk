@@ -53,7 +53,7 @@ jobs:
       - name: Create repository-scoped GitHub App token
         if: steps.guard.outputs.available == 'true'
         id: app-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@v3
         with:
           app-id: ${{ secrets.CI_AGENT_APP_ID }}
           private-key: ${{ secrets.CI_AGENT_APP_PRIVATE_KEY }}
@@ -63,7 +63,7 @@ jobs:
 
       - name: Checkout default branch with bot credentials
         if: steps.guard.outputs.available == 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event.repository.default_branch }}
           token: ${{ steps.app-token.outputs.token }}
@@ -72,13 +72,13 @@ jobs:
 
       - name: Set up Node.js
         if: steps.guard.outputs.available == 'true'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@v7
         with:
           node-version: '24'
 
       - name: Restore Nexum healer ledger
         if: steps.guard.outputs.available == 'true'
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/nexum-ci-healer-state
           key: nexum-ci-healer-state-${{ github.run_id }}
@@ -204,7 +204,7 @@ jobs:
 
       - name: Save Nexum healer ledger
         if: always() && steps.guard.outputs.available == 'true'
-        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/nexum-ci-healer-state
           key: nexum-ci-healer-state-${{ github.run_id }}
