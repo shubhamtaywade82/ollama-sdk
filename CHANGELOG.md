@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.27.2](https://github.com/shubhamtaywade82/ollama-sdk/compare/v1.27.1...v1.27.2) (2026-11-29)
+
+
+### Bug Fixes
+
+* **release:** tighten SemVer prerelease validation in release:check ([#140](https://github.com/shubhamtaywade82/ollama-sdk/issues/140)) ([07558d9](https://github.com/shubhamtaywade82/ollama-sdk/commit/07558d9eb1c26a5611e6695ede4c75b622386ffc))
+
 ## [1.24.0] — vision resolution trust boundaries; release-pipeline and CI hardening
 
 ### Fixed — release workflow security
