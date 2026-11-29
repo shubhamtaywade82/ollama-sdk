@@ -3,6 +3,8 @@ import { z } from 'zod';
 export const ReviewFindingSchema = z.object({
   file: z.string(),
   line: z.number().int().positive(),
+  // Optional last line of a multi-line issue. Omit it for a single-line finding.
+  endLine: z.number().int().positive().optional(),
   severity: z.enum(['info', 'warning', 'error']),
   confidence: z.enum(['low', 'medium', 'high']),
   message: z.string().min(5),

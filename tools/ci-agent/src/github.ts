@@ -1,4 +1,5 @@
 import { Buffer } from 'node:buffer';
+import { REVIEW_MARKER, type InlineReviewComment } from './review-comments.js';
 
 const GITHUB_API = 'https://api.github.com';
 
@@ -40,6 +41,10 @@ export async function requestGitHub<T>(
   if (headers.Accept?.includes('vnd.github.diff')) {
     return (await res.text()) as unknown as T;
   }
+  // 204 No Content (for example, a deleted comment) has no body to parse.
+  if (res.status === 204) {
+    return undefined as T;
+  }
   return res.json() as Promise<T>;
 }
 
@@ -49,27 +54,80 @@ export async function fetchPrDiff(repo: string, prNumber: number, token: string)
   });
 }
 
-export interface ReviewCommentPayload {
-  path: string;
-  line: number;
-  body: string;
+export type ReviewCommentPayload = InlineReviewComment;
+
+export async function fetchPrHeadSha(
+  repo: string,
+  prNumber: number,
+  token: string,
+): Promise<string> {
+  const pr = await requestGitHub<{ head?: { sha?: string } }>(
+    `/repos/${repo}/pulls/${prNumber}`,
+    token,
+  );
+  const sha = pr.head?.sha;
+  if (!sha || !/^[0-9a-f]{40}$/.test(sha)) {
+    throw new Error('Pull request head SHA is missing or malformed.');
+  }
+  return sha;
 }
 
+/**
+ * Posts one pull request review with line-anchored comments. `commitId` pins the
+ * review to the commit that was reviewed, so comments cannot land on a newer push.
+ */
 export async function postReview(
   repo: string,
   prNumber: number,
   body: string,
   comments: ReviewCommentPayload[],
   token: string,
-): Promise<void> {
-  await requestGitHub(`/repos/${repo}/pulls/${prNumber}/reviews`, token, {
+  commitId?: string,
+): Promise<{ id: number }> {
+  const payload: Record<string, unknown> = {
+    body,
+    event: 'COMMENT', // Advisory only — never approve or request changes
+    comments,
+  };
+  if (commitId !== undefined) {
+    payload.commit_id = commitId;
+  }
+  return requestGitHub<{ id: number }>(`/repos/${repo}/pulls/${prNumber}/reviews`, token, {
     method: 'POST',
-    body: {
-      body,
-      event: 'COMMENT', // Advisory only — never approve or request changes
-      comments,
-    },
+    body: payload,
   });
+}
+
+/**
+ * Deletes inline comments this agent posted in earlier runs, so reruns do not stack
+ * duplicates. Comments that belong to `keepReviewId` (the review just posted) stay.
+ */
+export async function deleteSupersededBotComments(
+  repo: string,
+  prNumber: number,
+  keepReviewId: number,
+  token: string,
+): Promise<number> {
+  const comments = await requestGitHub<
+    Array<{
+      id: number;
+      body?: string;
+      user?: { type?: string };
+      pull_request_review_id?: number | null;
+    }>
+  >(`/repos/${repo}/pulls/${prNumber}/comments?per_page=100`, token);
+
+  let deleted = 0;
+  for (const comment of comments) {
+    const isAgentComment =
+      comment.user?.type === 'Bot' && comment.body?.includes(REVIEW_MARKER) === true;
+    if (!isAgentComment || comment.pull_request_review_id === keepReviewId) continue;
+    await requestGitHub(`/repos/${repo}/pulls/comments/${comment.id}`, token, {
+      method: 'DELETE',
+    });
+    deleted += 1;
+  }
+  return deleted;
 }
 
 export async function createBranch(
