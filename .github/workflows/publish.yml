@@ -6,6 +6,13 @@ name: Publish
 # The direct `release` and `workflow_dispatch` triggers were removed; each would
 # make this file the caller. Manual runs go through release-please.yml's
 # workflow_dispatch.
+#
+# Two jobs, so the OIDC token is never in a job that runs repository code:
+#   verify  - no id-token. Installs dependencies, runs the release gate, and
+#             packs the tarball with its SHA-256 checksum.
+#   publish - id-token only. Downloads that tarball, checks the checksum, and
+#             publishes the exact file with --ignore-scripts. It does not
+#             check out the repository or run any project script.
 
 on:
   workflow_call:
@@ -16,28 +23,25 @@ on:
         type: string
         default: 'latest'
 
-jobs:
-  publish:
-    runs-on: ubuntu-latest
+permissions:
+  contents: read
 
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    # No id-token here: this job runs the repository's install, tests, and build.
     permissions:
       contents: read
-      # OIDC token for npm trusted publishing (also drives provenance).
-      id-token: write
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      # No registry-url: npm defaults to registry.npmjs.org, and setup-node's
-      # .npmrc auth placeholder must not shadow the OIDC credential.
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
           cache: npm
-
-      # Trusted publishing needs npm >= 11.21.0 for dist-tag handling.
-      - name: Pin npm for trusted publishing
-        run: npm install -g npm@^11.21.0
 
       - name: Validate dist-tag
         # Security: `inputs.tag` must reach the shell ONLY through the environment.
@@ -53,11 +57,88 @@ jobs:
       - run: npm ci --ignore-scripts
 
       - name: Verify Quality and Build
-        # Full release gate, run once. The publish step uses --ignore-scripts,
-        # so prepublishOnly does not run a second time.
+        # Full release gate, run once. The packed tarball below is what gets published.
         run: npm run verify:release
 
-      - name: Publish to npm (trusted publishing)
+      # npm 11 honors --ignore-scripts for `npm pack`; the Node 22 bundled npm
+      # runs the `prepare` script during pack. Pin the same npm the publish job uses.
+      - name: Pin npm for consistent packing
+        run: npm install -g npm@^11.21.0
+
+      - name: Pack the exact tarball and checksum it
+        run: |
+          set -euo pipefail
+          rm -rf release-artifacts
+          mkdir release-artifacts
+          npm pack --pack-destination release-artifacts --ignore-scripts
+          cd release-artifacts
+          shopt -s nullglob
+          tarballs=(*.tgz)
+          if [ "${#tarballs[@]}" -ne 1 ]; then
+            echo "::error::Expected exactly one tarball, found ${#tarballs[@]}. Refusing to publish."
+            exit 1
+          fi
+          sha256sum "${tarballs[0]}" > SHA256SUMS
+
+      - name: Upload verified tarball
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-release-package
+          path: release-artifacts/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      # OIDC token for npm trusted publishing (also drives provenance).
+      id-token: write
+
+    steps:
+      # No checkout and no install in this job: it handles only the verified file.
+      - name: Download verified tarball
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-release-package
+          path: release-artifacts
+
+      - name: Verify tarball checksum
+        working-directory: release-artifacts
+        run: sha256sum --check SHA256SUMS
+
+      # No registry-url: npm defaults to registry.npmjs.org, and setup-node's
+      # .npmrc auth placeholder must not shadow the OIDC credential.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+
+      # Trusted publishing needs npm >= 11.21.0 for dist-tag handling.
+      - name: Pin npm for trusted publishing
+        run: npm install -g npm@^11.21.0
+
+      - name: Validate dist-tag
         env:
           NPM_DIST_TAG: ${{ inputs.tag || 'latest' }}
-        run: npm publish --access public --tag "$NPM_DIST_TAG" --ignore-scripts
+        run: |
+          set -euo pipefail
+          if [[ ! "$NPM_DIST_TAG" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]]; then
+            echo "::error::Invalid npm dist-tag '$NPM_DIST_TAG'. Refusing to publish."
+            exit 1
+          fi
+
+      - name: Publish the verified tarball to npm (trusted publishing)
+        working-directory: release-artifacts
+        env:
+          NPM_DIST_TAG: ${{ inputs.tag || 'latest' }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          tarballs=(*.tgz)
+          if [ "${#tarballs[@]}" -ne 1 ]; then
+            echo "::error::Expected exactly one tarball, found ${#tarballs[@]}."
+            exit 1
+          fi
+          npm publish "./${tarballs[0]}" --access public --tag "$NPM_DIST_TAG" --ignore-scripts
