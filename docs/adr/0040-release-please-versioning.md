@@ -19,7 +19,7 @@ The weekly upstream watch (ADR 0039) also opens PRs on its own. Those PRs need t
 
    A `Release-As: x.y.z` footer overrides the computed version.
 2. **Publishing is chained, not event-triggered.** A release created with `GITHUB_TOKEN` does not fire other workflows' `release` events. So when release-please reports `release_created`, the same workflow calls `publish.yml` (which gained `workflow_call`). Manual GitHub releases still publish through the existing `release` trigger.
-3. **The changelog stays hand-written** (`skip-changelog: true`). Its entries carry ADR-level context that commit subjects can't. Before merging a release PR, rename `## [Unreleased]` to the new version on the release PR branch.
+3. ~~**The changelog stays hand-written** (`skip-changelog: true`). Before merging a release PR, rename `## [Unreleased]` to the new version on the release PR branch.~~ **Superseded by [ADR 0042](./0042-release-preflight-and-generated-changelog.md):** release-please generates `CHANGELOG.md`. The hand-written step was skipped for eight releases (1.25.0 to 1.27.1), and no `Unreleased` heading existed to rename.
 4. **PR titles are checked** (`.github/workflows/pr-title.yml`, `amannn/action-semantic-pull-request`). The squash-merged title is the commit subject release-please reads.
 5. **Upstream-watch PRs pick their own type.** If regeneration changed `src/generated`, the PR is `feat(contract): …` (a minor release). A pin-only refresh is `chore(contract): …` (no release).
 
