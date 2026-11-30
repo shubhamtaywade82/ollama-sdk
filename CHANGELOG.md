@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.27.3](https://github.com/shubhamtaywade82/ollama-sdk/compare/v1.27.2...v1.27.3) (2026-11-29)
+
+
+### Bug Fixes
+
+* **ci-agent:** increase LLM timeout to 180s and prevent advisory review failures ([fedb528](https://github.com/shubhamtaywade82/ollama-sdk/commit/fedb52858499de6e7b5c11681aa9d097033a031e))
+
 ## [1.27.2](https://github.com/shubhamtaywade82/ollama-sdk/compare/v1.27.1...v1.27.2) (2026-11-29)
 
 
