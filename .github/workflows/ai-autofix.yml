@@ -78,7 +78,7 @@ jobs:
 
       - name: Restore Nexum healer ledger
         if: steps.guard.outputs.available == 'true'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: ${{ runner.temp }}/nexum-ci-healer-state
           key: nexum-ci-healer-state-${{ github.run_id }}
@@ -204,7 +204,7 @@ jobs:
 
       - name: Save Nexum healer ledger
         if: always() && steps.guard.outputs.available == 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: ${{ runner.temp }}/nexum-ci-healer-state
           key: nexum-ci-healer-state-${{ github.run_id }}
