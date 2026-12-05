@@ -1,0 +1,16 @@
+schemaVersion: 1
+name: ollama-sdk
+kind: library
+stack:
+  - node-typescript
+commands:
+  test:
+    - ['npm', 'test']
+  lint:
+    - ['npm', 'run', 'lint']
+  typecheck:
+    - ['npm', 'run', 'typecheck']
+  build:
+    - ['npm', 'run', 'build']
+release:
+  channel: npm
