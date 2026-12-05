@@ -1,0 +1,73 @@
+# CI Agent policy manifest for ollama-sdk.
+version: 1
+enabled: true
+
+project:
+  name: ollama-sdk
+  type: node-typescript
+  monorepo: false
+
+toolchain:
+  adapter: node-npm
+  commands:
+    install: npm ci
+    verify:
+      - npm run typecheck
+      - npm test
+      - npm run build
+    lint: npm run lint
+
+modes:
+  review:
+    enabled: true
+    autonomy: comment
+    maxChunks: 6
+    maxInputTokens: 30000
+    skipLabel: no-ai-review
+    requireGreenChecks: true
+    selfChecks:
+      - advisory review (Ollama Cloud)
+  fix:
+    enabled: true
+    autonomy: draft-pr
+    optInLabel: nemesis:autofix
+    maxAttempts: 2
+    maxFiles: 5
+    maxFileBytes: 60000
+    minConfidence: medium
+  scan:
+    enabled: true
+    schedule: weekly
+    autonomy: issue
+
+policy:
+  autoMerge: false
+  requireHumanApproval: true
+  allowPaths:
+    - src/**
+    - tests/**
+  denyPaths:
+    - .github/**
+    - '**/*.lock'
+    - '**/package-lock.json'
+    - '**/.env*'
+    - '**/*secret*'
+    - '**/credentials*'
+
+dataPolicy:
+  classification: public
+  sendSourceToCloud: true
+  redactPaths:
+    - '**/.env*'
+    - '**/*secret*'
+    - '**/credentials*'
+
+llm:
+  provider: ollama-cloud
+  hostEnv: OLLAMA_HOST
+  apiKeyEnv: OLLAMA_API_KEY
+  modelEnv: OLLAMA_MODEL
+
+audit:
+  format: jsonl
+  uploadArtifact: true
