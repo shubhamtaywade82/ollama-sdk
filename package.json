@@ -243,7 +243,7 @@
     "@opentelemetry/context-async-hooks": "^3.1.1",
     "@opentelemetry/sdk-trace-base": "^2.12.0",
     "@types/js-yaml": "^4.0.9",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.1",
     "cross-env": "^10.1.0",
     "dotenv": "^18.0.10",
