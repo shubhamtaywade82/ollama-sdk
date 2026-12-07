@@ -9,6 +9,7 @@ export const ShowResponseSchema = z.object({
   thinking: ThinkingSchema.optional(),
   parameters: z.string().optional(),
   license: z.string().optional(),
+  licenses: z.array(z.string()).optional(),
   modified_at: z.string().optional(),
   details: z.object({}).optional(),
   template: z.string().optional(),

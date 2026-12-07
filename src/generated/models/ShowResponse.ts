@@ -10,8 +10,10 @@ export interface ShowResponse {
   readonly thinking?: Thinking | undefined;
   /** Model parameter settings serialized as text */
   readonly parameters?: string | undefined;
-  /** The license of the model */
+  /** All license text for the model, with multiple licenses joined by newlines. Use `licenses` instead. */
   readonly license?: string | undefined;
+  /** One entry per license layer, in manifest order (for example, a base model and a draft model from different publishers) */
+  readonly licenses?: readonly string[] | undefined;
   /** Last modified timestamp in ISO 8601 format */
   readonly modified_at?: string | undefined;
   /** High-level model details */

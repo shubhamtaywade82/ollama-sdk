@@ -8,8 +8,8 @@
       "path": "contracts/sources/ollama.openapi.yaml",
       "upstream": "https://github.com/ollama/ollama/blob/main/docs/openapi.yaml",
       "upstreamPath": "docs/openapi.yaml",
-      "pinnedSha": "f067033f9126993b6172bdfffa71a74ad693fda4",
-      "pinnedAt": "2026-11-02"
+      "pinnedSha": "cee14658c8cf689700de647ed8e23359bc3248eb",
+      "pinnedAt": "2026-12-07"
     },
     {
       "id": "openai-compatibility",
@@ -26,8 +26,8 @@
       "path": "docs/upstream/ollama-anthropic-compatibility.mdx",
       "upstream": "https://docs.ollama.com/api/anthropic-compatibility",
       "upstreamPath": "docs/api/anthropic-compatibility.mdx",
-      "pinnedSha": "5632619189ab493c70bd3f9435214b8788cc1c80",
-      "pinnedAt": "2026-11-14"
+      "pinnedSha": "f2e251d6a07bf34b804a841745e73fb7ccb7d4aa",
+      "pinnedAt": "2026-12-07"
     },
     {
       "id": "native-docs",

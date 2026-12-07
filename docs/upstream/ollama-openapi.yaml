@@ -1,4 +1,4 @@
-# Pinned from https://raw.githubusercontent.com/ollama/ollama/f067033f9126993b6172bdfffa71a74ad693fda4/docs/openapi.yaml (source SHA: f067033f9126993b6172bdfffa71a74ad693fda4, content hash: d8e08be41dd858c9) on 2026-11-02.
+# Pinned from https://raw.githubusercontent.com/ollama/ollama/cee14658c8cf689700de647ed8e23359bc3248eb/docs/openapi.yaml (source SHA: cee14658c8cf689700de647ed8e23359bc3248eb, content hash: ddde0b0c632bdb64) on 2026-12-07.
 # Run `npm run contract:fetch` to refresh.
 openapi: 3.1.0
 info:
@@ -626,7 +626,13 @@ components:
           description: Model parameter settings serialized as text
         license:
           type: string
-          description: The license of the model
+          deprecated: true
+          description: All license text for the model, with multiple licenses joined by newlines. Use `licenses` instead.
+        licenses:
+          type: array
+          items:
+            type: string
+          description: One entry per license layer, in manifest order (for example, a base model and a draft model from different publishers)
         modified_at:
           type: string
           description: Last modified timestamp in ISO 8601 format
@@ -1792,6 +1798,8 @@ paths:
               example:
                 parameters: "temperature 0.7\nnum_ctx 2048"
                 license: "Gemma Terms of Use \n\nLast modified: February 21, 2024..."
+                licenses:
+                  - "Gemma Terms of Use \n\nLast modified: February 21, 2024..."
                 capabilities:
                   - "completion"
                   - "thinking"
