@@ -2,7 +2,7 @@
   "contractVersion": 1,
   "sourceVersion": "0.1.0",
   "observedOllamaVersion": "0.1.0",
-  "sourceHash": "5a9924c549f13f1b",
+  "sourceHash": "5e09ab7e52e6a754",
   "operations": [
     {
       "id": "balance",
@@ -2733,7 +2733,15 @@
           },
           "license": {
             "type": "string",
-            "description": "The license of the model"
+            "deprecated": true,
+            "description": "All license text for the model, with multiple licenses joined by newlines. Use `licenses` instead."
+          },
+          "licenses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "One entry per license layer, in manifest order (for example, a base model and a draft model from different publishers)"
           },
           "modified_at": {
             "type": "string",
