@@ -1,6 +1,6 @@
 {
   "name": "@nemesis-oss/ollama-sdk",
-  "version": "1.27.3",
+  "version": "1.28.0",
   "description": "Production-grade TypeScript SDK for Ollama with native fetch, high availability failover, multi-turn tool calling, structured outputs, reasoning stream tokens, OpenAI/Anthropic bridges, MCP, Web Stream adapters, and a contract-first hybrid architecture that generates TypeScript types, API classes, MCP tools, and Zod schemas from a single canonical IR.",
   "keywords": [
     "ollama",
@@ -251,7 +251,7 @@
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "js-yaml": "^5.5.0",
-    "prettier": "^3.10.2",
+    "prettier": "^3.10.1",
     "tsup": "^9.0.0",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
