@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.28.0](https://github.com/shubhamtaywade82/ollama-sdk/compare/v1.27.3...v1.28.0) (2026-12-11)
+
+
+### Features
+
+* **contract:** re-pin drifted upstream docs sources (automated) ([#152](https://github.com/shubhamtaywade82/ollama-sdk/issues/152)) ([6f989dd](https://github.com/shubhamtaywade82/ollama-sdk/commit/6f989dd1ec3ffd488fd54126e3c5818a8fc9f8f5))
+
 ## [1.27.3](https://github.com/shubhamtaywade82/ollama-sdk/compare/v1.27.2...v1.27.3) (2026-11-29)
 
 
