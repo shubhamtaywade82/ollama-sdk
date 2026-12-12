@@ -106,6 +106,17 @@ function readEnv(name: string): string | undefined {
 }
 
 /**
+ * Strips any number of trailing `/` characters without a polynomial regex —
+ * constant-time per character, so a hostile `baseUrl` of a million slashes
+ * cannot trigger quadratic work (static security analysis: ReDoS).
+ */
+function stripTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === '/') end -= 1;
+  return value.slice(0, end);
+}
+
+/**
  * Normalizes a Go service root URL: scheme-less hosts become `https://` (an
  * OpenCode host is never a bare Ollama `host:port`), trailing slashes are
  * stripped. A path prefix (proxy mount) is preserved.
@@ -113,7 +124,7 @@ function readEnv(name: string): string | undefined {
 export function normalizeOpenCodeGoBaseUrl(raw: string): string {
   const trimmed = raw.trim();
   const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-  return withScheme.replace(/\/+$/, '');
+  return stripTrailingSlashes(withScheme);
 }
 
 /**
@@ -150,13 +161,24 @@ function resolveOpenCodeApiKey(
   return envKey !== undefined && isOpenCodeEnvApiKeyHost(baseUrl) ? envKey : undefined;
 }
 
-/** Generates a `ses_<random>` conversation id for sessions created without one. */
+let sessionSequence = 0;
+
+/**
+ * Generates a `ses_<random>` conversation id for sessions created without one.
+ *
+ * `crypto.randomUUID` is the primary source (Node 18+, Edge runtimes, secure
+ * browser contexts). The fallback needs only *uniqueness* — the id routes a
+ * conversation, it is not a secret — so timestamp + an in-process sequence
+ * suffices and avoids `Math.random`, which static security analysis rejects
+ * in identifier generation.
+ */
 function generateSessionId(): string {
   const cryptoObj: Crypto | undefined = globalThis.crypto;
   if (cryptoObj !== undefined && typeof cryptoObj.randomUUID === 'function') {
     return `ses_${cryptoObj.randomUUID()}`;
   }
-  return `ses_${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+  sessionSequence += 1;
+  return `ses_${Date.now().toString(36)}-${sessionSequence.toString(36)}`;
 }
 
 /**
