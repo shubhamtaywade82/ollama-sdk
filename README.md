@@ -1191,6 +1191,83 @@ await cloud.anthropic.messages({
 The cloud API does not support stateful Responses, built-in web search through
 `/v1/responses`, or custom/freeform tool-call replay.
 
+### OpenCode Go (first-class provider client)
+
+`OpenCodeGoClient` speaks to [OpenCode's Go coding-model service](https://opencode.ai/docs/console/go)
+directly — chat, streaming, the Go model catalog, live usage windows, and billing
+metadata — with no Ollama server in the loop. The Go endpoints are OpenAI-compatible
+on the wire, but the service adds a contract this client implements for you:
+
+- **Sessions** — every chat request must carry a stable `x-opencode-session` header per
+  conversation (OpenCode routes one conversation to one upstream and tracks it);
+  sessions are memoized by id, so reuse is enforced, not delegated to callers.
+- **Agent identity** — clients must send their own coding-agent `User-Agent`
+  (`userAgent: 'nexum/1.0.0'`); OpenCode monitors and routes by agent string.
+- **Go catalog** — `GET /v1/models` beyond ids: context/output limits, pricing,
+  capabilities, and `go` metadata (monthly plan usage share, `training`, zero-data
+  retention `zdr`, `limited_regions`).
+- **Usage windows** — `GET /v1/usage` reports the rolling 5-hour, weekly, and monthly
+  allowance windows (`status`, `percent`, `resetsAt`) — live server-side quota state.
+- **Billing metadata** — every response (and final stream usage event) carries
+  `usage.cost` plus `usage.opencode` (`billing_source`, `list_cost`, Go `allowance`,
+  billed token counts) on the shared `OpenAIUsage` type, so nothing is lost at the
+  TypeScript boundary.
+
+```typescript
+import { OpenCodeGoClient } from '@nemesis-oss/ollama-sdk';
+
+const opencode = new OpenCodeGoClient({
+  apiKey: process.env.OPENCODE_API_KEY, // or the OPENCODE_API_KEY env var
+  userAgent: 'nexum/1.0.0',             // your agent's identity — set this in production
+  allowanceGuard: true,                  // fail fast when a Go usage window is exhausted
+});
+
+// One session per conversation — same instance for the same id.
+const session = opencode.session({ id: 'ses_project_task_123' });
+
+const result = await session.chat({
+  model: 'glm-5.3',
+  messages: [{ role: 'user', content: 'Explain the architecture of this repository.' }],
+  tools: [/* OpenAI tool definitions */],
+});
+console.log(result.content, result.usage?.opencode?.allowance);
+
+// Streaming: include_usage is defaulted on; billing rides the final usage chunk.
+const stream = await session.chatStream({ model: 'glm-5.3', messages: [/* … */] });
+for await (const chunk of stream) process.stdout.write(chunk.choices[0]?.delta?.content ?? '');
+const final = await stream.finalResult; // assembled message + usage.opencode
+
+// Catalog + allowance accounting
+const models = await opencode.listModels(); // Go metadata on each model
+const { usage } = await opencode.usage();    // rolling / weekly / monthly windows
+```
+
+Requests go to the documented Go endpoints — `<base>/openai/v1/chat/completions`,
+`<base>/openai/v1/responses`, `<base>/v1/models`, `<base>/v1/usage` — where `<base>`
+defaults to `https://opencode.ai/inference/go` (override `baseUrl` for proxies; a
+scheme-less value is treated as `https://`, never as an Ollama `host:port`).
+
+**Errors map onto the SDK hierarchy with Go-specific meaning:** 401 stays
+`OllamaAuthError`; 403 becomes `OpenCodeGoAccessError` (key not covered by the Go
+subscription / model not available); 429 becomes `OpenCodeGoUsageLimitError`
+(preserving `Retry-After` as `retryAfterMs`) and is **never retried** — a Go window
+resets in hours, so check `usage()` and react to the windows; 5xx are retried per the
+bounded retry policy (`retries`, default 3) and surface as the usual server errors.
+
+**Allowance guard** — `allowanceGuard: true` (or tuned via
+`{ thresholdPercent, cacheMs }`, or standalone via
+`opencode.createAllowanceGuard()`) checks the usage windows before every chat /
+responses request and throws `OpenCodeGoAllowanceExceededError` — an
+`OllamaQuotaExceededError` carrying `windowId`, `resetAt`, and the raw window — so
+orchestrators stop starting new work *before* the subscription allowance is
+exhausted. Usage-fetch failures fail open (a warning through the configured
+`logger`); the server's own 429 remains the authority. This complements
+`QuotaManager`, which tracks *locally configured* budgets for services that expose
+no quota API — OpenCode does expose one, so the guard reads it instead of guessing.
+
+For a runnable tour see `examples/opencode-go.ts`
+(`OPENCODE_API_KEY=... npm run example examples/opencode-go.ts`).
+
 ### Multi-Endpoint High Availability Failover
 
 ```typescript

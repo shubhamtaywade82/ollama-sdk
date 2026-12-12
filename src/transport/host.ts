@@ -10,6 +10,17 @@ const DEFAULT_PORT = '11434';
 const SCHEME_RE = /^[a-z][a-z0-9+.-]*:\/\//i;
 
 /**
+ * Strips any number of trailing `/` characters without a polynomial regex —
+ * constant-time per character, so a hostile host string of a million slashes
+ * cannot trigger quadratic work (static security analysis: ReDoS).
+ */
+function stripTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === '/') end -= 1;
+  return value.slice(0, end);
+}
+
+/**
  * Normalizes an Ollama host string into a base URL without a trailing slash.
  *
  * - An explicit scheme is kept as-is (`https://host`, `http://host:9999`).
@@ -32,7 +43,7 @@ export function normalizeBaseUrl(host: string): string {
   try {
     url = new URL(candidate);
   } catch {
-    return trimmed.replace(/\/+$/, '');
+    return stripTrailingSlashes(trimmed);
   }
 
   let protocol = url.protocol;
@@ -47,7 +58,7 @@ export function normalizeBaseUrl(host: string): string {
   }
 
   const authority = `${url.hostname}${port !== '' ? `:${port}` : ''}`;
-  return `${protocol}//${authority}${url.pathname}`.replace(/\/+$/, '');
+  return stripTrailingSlashes(`${protocol}//${authority}${url.pathname}`);
 }
 
 /**
