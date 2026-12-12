@@ -76,7 +76,7 @@ jobs:
 
       - name: Run standalone CI Agent advisory review
         if: steps.creds.outputs.has_key == 'true'
-        uses: shubhamtaywade82/ci-agent/action@e6892ef8a0e8d85b72d3606c64b7e3774b5120be
+        uses: shubhamtaywade82/ci-agent/action@a642b828d70946f726c8cf9dd55bb38078befd75
         with:
           mode: review
           config: .nemesis/ci-agent.yml
