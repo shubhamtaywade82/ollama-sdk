@@ -1,0 +1,98 @@
+name: AI Improve
+
+# Issue-driven draft-fix loop (ci-agent, Ollama Cloud) — the half of the
+# self-improvement loop that auto-updates this SDK and creates PRs in DRAFT
+# mode.
+#
+# Every run picks the highest-priority OPEN issue that carries the
+# `nemesis:autofix` opt-in label (priority/severity labels first, then
+# oldest). The label is the human decision gate: without it the run is a
+# benign skip. With it, the agent:
+#   1. extracts repository paths named by the issue (bounded, redacted),
+#   2. consults the model under the repo policy manifest
+#      (.nemesis/ci-agent.yml: allowPaths src/**, test/**, docs/**;
+#      only high-confidence, low-risk whole-file patches pass),
+#   3. pushes a branch and opens a DRAFT PR against main that closes the
+#      issue, posts an attempt ledger comment, and never merges.
+# A normal CI run on the draft PR and a human review decide acceptance.
+# Attempt budget: modes.fix.maxAttempts (2) per issue, deduplicated by a
+# deterministic branch per issue/attempt.
+
+on:
+  schedule:
+    - cron: '23 4 * * 2-6' # Tue–Sat 09:53 IST — after Monday's scan files issues
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: 'Issue number to fix (empty = highest-priority opted-in issue)'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: ai-improve
+  cancel-in-progress: false
+
+jobs:
+  improve:
+    name: issue-driven draft fix (Ollama Cloud)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check required credentials
+        id: guard
+        env:
+          CI_AGENT_APP_ID: ${{ vars.CI_AGENT_APP_ID }}
+          CI_AGENT_APP_PRIVATE_KEY: ${{ secrets.CI_AGENT_APP_PRIVATE_KEY }}
+          OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
+        run: |
+          if [ -n "${CI_AGENT_APP_ID:-}" ] && [ -n "${CI_AGENT_APP_PRIVATE_KEY:-}" ] && [ -n "${OLLAMA_API_KEY:-}" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::AI improve skipped; configure CI_AGENT_APP_ID, CI_AGENT_APP_PRIVATE_KEY and OLLAMA_API_KEY."
+          fi
+
+      # Draft-PR branches must trigger the follow-up CI run on the draft PR,
+      # which default GITHUB_TOKEN pushes cannot do.
+      - name: Create short-lived GitHub App token
+        if: steps.guard.outputs.available == 'true'
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        with:
+          app-id: ${{ vars.CI_AGENT_APP_ID }}
+          private-key: ${{ secrets.CI_AGENT_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: write
+
+      - name: Checkout default branch (trusted tooling only)
+        if: steps.guard.outputs.available == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - name: Run ci-agent (fix-issue → draft PR)
+        if: steps.guard.outputs.available == 'true'
+        uses: shubhamtaywade82/ci-agent/action@a642b828d70946f726c8cf9dd55bb38078befd75
+        with:
+          mode: fix-issue
+          issue-number: ${{ inputs.issue_number }}
+          github-token: ${{ steps.app-token.outputs.token }}
+          ollama-api-key: ${{ secrets.OLLAMA_API_KEY }}
+          model-fix: ${{ vars.OLLAMA_MODEL_FIX }}
+          ollama-model: ${{ vars.OLLAMA_MODEL }}
+
+      - name: Upload improve audit
+        if: always() && steps.guard.outputs.available == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ci-agent-audit-fix-issue
+          path: .nemesis/audit.jsonl
+          if-no-files-found: ignore

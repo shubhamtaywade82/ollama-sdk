@@ -16,6 +16,12 @@ toolchain:
       - npm test
       - npm run build
     lint: npm run lint
+  # npm ci runs the prepare script (a full tsup build) and the verify
+  # pipeline is heavy (typecheck + the full offline suite + build). 30
+  # minutes per command is a generous ceiling for a cold-cache runner;
+  # the default 120s would kill the install step of a scheduled scan.
+  commandTimeoutMs: 1800000
+  passEnv: []
 
 modes:
   review:
@@ -39,13 +45,15 @@ modes:
     enabled: true
     schedule: weekly
     autonomy: issue
+    maxFindings: 15
 
 policy:
   autoMerge: false
   requireHumanApproval: true
   allowPaths:
     - src/**
-    - tests/**
+    - test/**
+    - docs/**
   denyPaths:
     - .github/**
     - '**/*.lock'

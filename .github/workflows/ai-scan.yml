@@ -1,0 +1,83 @@
+name: AI Improvement Scan
+
+# Evidence-backed improvement scan (ci-agent, Ollama Cloud).
+#
+# Deterministic first: the scan runs ONLY the manifest's toolchain commands
+# (.nemesis/ci-agent.yml → install: npm ci, verify: typecheck → test → build,
+# lint) with a minimal environment and a per-command timeout, and records one
+# bounded, redacted finding per failing command. A green pipeline opens
+# nothing. Only when there is real evidence does the model cluster the
+# findings into prioritized issues (capped by modes.scan.maxFindings).
+#
+# The loop this workflow opens:  scan → issues → a human adds the
+# `nemesis:autofix` opt-in label to an issue → ai-improve.yml opens a DRAFT
+# PR that fixes it. Issues are never auto-fixed without that label.
+
+on:
+  schedule:
+    - cron: '40 3 * * 1' # Monday 09:10 IST
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'ci-agent mode (scan routes on the dispatch payload)'
+        type: choice
+        default: scan
+        options: [scan]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: ai-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    name: improvement scan (Ollama Cloud)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check Ollama credentials
+        id: creds
+        env:
+          HAS_KEY: ${{ secrets.OLLAMA_API_KEY != '' }}
+        run: echo "has_key=${HAS_KEY}" >> "$GITHUB_OUTPUT"
+
+      - name: Report skip when unconfigured
+        if: steps.creds.outputs.has_key != 'true'
+        run: echo '::notice::OLLAMA_API_KEY is not available — AI improvement scan skipped (a skip, never a failure).'
+
+      # Trusted default-branch code only; the scan executes the manifest's
+      # toolchain commands in this checkout, so no credentials survive it.
+      - name: Checkout default branch
+        if: steps.creds.outputs.has_key == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      # The evidence commands run npm against the repo's engines floor.
+      - name: Set up Node 24
+        if: steps.creds.outputs.has_key == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+
+      - name: Run ci-agent improvement scan
+        if: steps.creds.outputs.has_key == 'true'
+        uses: shubhamtaywade82/ci-agent/action@a642b828d70946f726c8cf9dd55bb38078befd75
+        with:
+          mode: scan
+          github-token: ${{ github.token }}
+          ollama-api-key: ${{ secrets.OLLAMA_API_KEY }}
+          model-scan: ${{ vars.OLLAMA_MODEL_SCAN }}
+          ollama-model: ${{ vars.OLLAMA_MODEL }}
+
+      - name: Upload scan audit
+        if: always() && steps.creds.outputs.has_key == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ci-agent-audit-scan
+          path: .nemesis/audit.jsonl
+          if-no-files-found: ignore
