@@ -173,7 +173,7 @@ class OllamaQuotaExceededError extends OllamaClientError {
 }
 ```
 
-Thrown client-side, before a network request is made, by `QuotaManager.assertCanProceed` when issuing the request would exceed a configured usage budget for one of its rolling windows. Distinct from `OllamaRateLimitError` (the server's actual `429`) — see [Failover & Routing](../guide/failover) for the full `QuotaManager` pattern.
+Thrown client-side, before a network request is made, by `QuotaManager.assertCanProceed` when issuing the request would exceed a configured usage budget for one of its rolling windows. Distinct from `OllamaRateLimitError` (the server's actual `429`) — see [Failover & Routing](../guide/failover) for the full `QuotaManager` pattern. The OpenCode Go allowance guard throws a subclass of this — `OpenCodeGoAllowanceExceededError`, which reads the provider's live usage windows instead of locally-configured budgets; see the [OpenCode Go](../guide/opencode-go) guide and the section below.
 
 ### Tool and structured-output errors
 
@@ -352,6 +352,42 @@ class OllamaSkillInvalidError extends OllamaClientError {
 
 Thrown by `applySkill` (in the `@nemesis-oss/ollama-sdk/skills` subpath) when a referenced skill isn't registered or its frontmatter/contents fail to parse.
 
+### OpenCode Go errors
+
+Specializations thrown by the [OpenCode Go client](../guide/opencode-go) ([ADR 0043](https://github.com/shubhamtaywade82/ollama-sdk/blob/main/docs/adr/0043-opencode-go-first-class-client.md)). All three extend the base classes above, so existing `instanceof` handling keeps working unchanged.
+
+#### `OpenCodeGoAccessError`
+
+```typescript
+class OpenCodeGoAccessError extends OllamaAuthError {
+  // code: 'auth_error', status: 403, retryable: false
+}
+```
+
+HTTP 403 from OpenCode's Go service: the API key is valid but its workspace lacks access — typically "no Go subscription", "Go doesn't cover this key", or "model not available on Go". Still an `OllamaAuthError`; branch to a subscription/model-availability flow, not an API-key re-prompt.
+
+#### `OpenCodeGoUsageLimitError`
+
+```typescript
+class OpenCodeGoUsageLimitError extends OllamaRateLimitError {
+  readonly retryAfterMs?: number;
+  // code: 'rate_limited', status: 429
+}
+```
+
+HTTP 429 from OpenCode's Go service: one of the Go usage windows (rolling 5-hour / weekly / monthly) is exhausted. Preserves `retryAfterMs` parsed from `Retry-After`, but the Go client **never retries** these — a window resets in hours, so honoring `Retry-After` verbatim ([ADR 0035](https://github.com/shubhamtaywade82/ollama-sdk/blob/main/docs/adr/0035-retry-after-honoring.md)) would stall the caller for the rest of the window. React by querying `usage()` for the reset times, or fall back to another billing route.
+
+#### `OpenCodeGoAllowanceExceededError`
+
+```typescript
+class OpenCodeGoAllowanceExceededError extends OllamaQuotaExceededError {
+  readonly window: OpenCodeGoUsageWindow;
+  // code: 'quota_exceeded', retryable: false
+}
+```
+
+Thrown client-side — before any network call — by the OpenCode Go allowance guard (`allowanceGuard: true`) when a usage window is already `rate-limited` or past the configured `thresholdPercent`. Carries `windowId` and `resetAt` on the base class plus the raw window on `window`. The mirror image of `QuotaManager`: OpenCode exposes live quota state (`GET /v1/usage`), so the guard reads the server instead of counting against locally-configured budgets. Failures to fetch usage fail open — the server's own 429 remains the authority.
+
 ## Error handling patterns
 
 ### Catch by base class
@@ -509,7 +545,7 @@ const DEFAULT_FAILOVER_CODES = [
 | `OllamaServerError`                | `server_error`                  | `true`      | Endpoint returned `5xx`.                                                                                                           |
 | `OllamaAbortError`                 | `aborted`                       | `false`     | Request cancelled via `AbortSignal`.                                                                                               |
 | `OllamaToolValidationError`        | `tool_validation_error`         | `false`     | Tool arguments or `chatWithSchema`/`generateWithSchema` result failed Zod validation.                                              |
-| `OllamaToolTimeoutError`           | `tool_timeout`                  | `false`     | Tool call exceeded `timeoutMs`.                                                                                                    |
+| `OllamaToolTimeoutError`            | `tool_timeout`                  | `false`     | Tool call exceeded `timeoutMs`.                                                                                                    |
 | `OllamaUnsupportedCapabilityError` | `unsupported_capability`        | `false`     | Request asked for an unsupported capability (e.g. `format` against Ollama Cloud). In `DEFAULT_FAILOVER_CODES`.                     |
 | `OllamaIncompatibleModelError`     | `incompatible_model`            | `false`     | Tool-enabled `Agent` run blocked by capability preflight (`/api/show` doesn't advertise `tools`).                                  |
 | `OllamaAgentMaxIterationsError`    | `agent_max_iterations_exceeded` | `false`     | `Agent` run exceeded `maxIterations`.                                                                                              |
@@ -520,9 +556,12 @@ const DEFAULT_FAILOVER_CODES = [
 | `OllamaRequestTooLargeError`       | `request_too_large`             | `false`     | Request body exceeds `constraints.maxRequestBytes` (no HTTP call made).                                                            |
 | `OllamaServerVersionUnknownError`  | `server_version_unknown`        | `false`     | `enforceVersion: 'strict'` and `/api/version` was unreachable.                                                                     |
 | `OllamaCloudModelVersionError`     | `cloud_model_version`           | `false`     | `client.systemOne()` with a `:cloud` model through a local server older than 0.40.5 (no HTTP call made). Since 1.20.0.              |
-| `OllamaMcpError`                   | `mcp_error`                     | varies      | MCP `listTools`/`callTool`/task call failed.                                                                                       |
+| `OllamaMcpError`                   | `mcp_error`                     | `varies`    | MCP `listTools`/`callTool`/task call failed.                                                                                       |
 | `OllamaSkillNotFoundError`         | `skill_not_found`               | `false`     | `applySkill` referenced an unregistered skill.                                                                                     |
 | `OllamaSkillInvalidError`          | `skill_invalid`                 | `false`     | Skill frontmatter/contents failed to parse.                                                                                        |
+| `OpenCodeGoAccessError`            | `auth_error`                    | `false`     | OpenCode Go returned `403` — the key is valid but its workspace lacks Go access (subscription / model availability).               |
+| `OpenCodeGoUsageLimitError`        | `rate_limited`                  | `true`      | OpenCode Go returned `429` — a usage window is exhausted; never retried by the Go client, react via `usage()`.                      |
+| `OpenCodeGoAllowanceExceededError` | `quota_exceeded`                | `false`     | OpenCode Go allowance guard blocked new work before a request was sent (client-side).                                              |
 | `OllamaGenericClientError`         | `client_error`                  | `false`     | Any other non-2xx response not covered above.                                                                                      |
 
 ## Next steps
