@@ -63,12 +63,17 @@ Create a GitHub App installed on this repository with:
 - **Pull requests: read/write** — scan PRs and open draft repair PRs.
 - **Actions: read** — inspect workflow runs and failed job logs.
 
-Configure these repository secrets:
+Configure this repository **variable**:
+
+| Variable | Purpose |
+| --- | --- |
+| `CI_AGENT_APP_ID` | GitHub App ID (numeric, from the App's About page) |
+
+Configure these repository **secrets**:
 
 | Secret | Purpose |
 | --- | --- |
-| `CI_AGENT_APP_ID` | GitHub App ID |
-| `CI_AGENT_APP_PRIVATE_KEY` | GitHub App private key |
+| `CI_AGENT_APP_PRIVATE_KEY` | GitHub App private key (full PEM contents) |
 | `OLLAMA_API_KEY` | Ollama Cloud model access |
 
 Optional repository variable:
@@ -77,9 +82,12 @@ Optional repository variable:
 | --- | --- | --- |
 | `OLLAMA_MODEL_FIX` | `glm-5.3-flash:cloud` | Nexum repair model |
 
-The workflow skips safely when any required secret is missing. The App token
-is intentional: commits made with the repository's `GITHUB_TOKEN` do not
-trigger the follow-up CI run required for Nexum's bounded repair loop.
+`CI_AGENT_APP_ID` is a repository variable (not a secret) to match the
+convention used by the upstream ci-agent Action and `ai-improve.yml`, which
+read it through `vars.CI_AGENT_APP_ID`. The workflow skips safely when any
+required variable or secret is missing. The App token is intentional: commits
+made with the repository's `GITHUB_TOKEN` do not trigger the follow-up CI run
+required for Nexum's bounded repair loop.
 
 ## Deterministic local fixes
 
