@@ -76,6 +76,7 @@ export default defineConfig({
           { text: 'Custom Models & Blobs', link: '/guide/custom-models' },
           { text: 'OpenAI Compatibility', link: '/guide/openai-compat' },
           { text: 'Anthropic Compatibility', link: '/guide/anthropic-compat' },
+          { text: 'OpenCode Go', link: '/guide/opencode-go' },
           { text: 'MCP Integration', link: '/guide/mcp' },
           { text: 'Agents & Tool Calling', link: '/guide/agents' },
           { text: 'Structured Output', link: '/guide/structured-output' },
