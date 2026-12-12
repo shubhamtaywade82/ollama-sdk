@@ -408,6 +408,49 @@ export {
   AnthropicMessagesStream,
 } from './integrations/index.js';
 
+// OpenCode Go — first-class client for OpenCode's Go coding-model service
+// (chat with session-scoped headers, model catalog, usage windows, billing).
+export {
+  OpenCodeGoClient,
+  OpenCodeGoSession,
+  decodeOpenCodeGoChatResult,
+  normalizeOpenCodeGoBaseUrl,
+  OPENCODE_SESSION_HEADER,
+  OPENCODE_GO_CHAT_COMPLETIONS_PATH,
+  OPENCODE_GO_RESPONSES_PATH,
+  OPENCODE_GO_MODELS_PATH,
+  OPENCODE_GO_USAGE_PATH,
+  OpenCodeGoAccessError,
+  OpenCodeGoUsageLimitError,
+  OpenCodeGoAllowanceExceededError,
+  mapOpenCodeGoError,
+  OpenCodeGoAllowanceGuard,
+  DEFAULT_ALLOWANCE_GUARD_CACHE_MS,
+  parseOpenCodeUsageMetadata,
+  extractOpenCodeAllowanceUsd,
+  DEFAULT_OPENCODE_GO_BASE_URL,
+  DEFAULT_OPENCODE_USER_AGENT,
+  OPENCODE_API_KEY_ENV_VAR,
+  type OpenCodeGoClientConfig,
+  type OpenCodeGoSessionOptions,
+  type OpenCodeGoChatRequest,
+  type OpenCodeGoResponsesRequest,
+  type OpenCodeGoChatResult,
+  type OpenCodeGoUsageWindow,
+  type OpenCodeGoUsageResponse,
+  type OpenCodeGoModelGoInfo,
+  type OpenCodeGoModelLimit,
+  type OpenCodeGoModelModalities,
+  type OpenCodeGoModelItem,
+  type OpenCodeGoModelListResponse,
+  type OpenCodeGoAllowanceGuardOptions,
+  type OpenCodeGoAllowanceStatus,
+  type OpenCodeGoAllowanceGuardDeps,
+  type OpenCodeBillingSource,
+  type OpenCodeUsageTokens,
+  type OpenCodeUsageMetadata,
+} from './opencode/index.js';
+
 // Skills (core prompt functions)
 export {
   parseFrontmatter,

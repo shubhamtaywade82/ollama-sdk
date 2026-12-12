@@ -20,6 +20,7 @@ import type { SseEvent } from '../streaming/sse.js';
 import type { HttpClient } from '../transport/http.js';
 import type { RequestRunner } from '../transport/runner.js';
 import { OllamaAbortError, OllamaClientError, OllamaStreamError } from '../errors.js';
+import type { OpenCodeUsageMetadata } from '../opencode/usage.js';
 
 export interface OpenAIToolCall {
   readonly id: string;
@@ -241,6 +242,17 @@ export interface OpenAIChatCompletionChunk {
     | undefined;
 }
 
+/**
+ * Token usage block on OpenAI-shaped responses and final stream chunks.
+ *
+ * Ollama's own OpenAI-compat layer reports only the token counts. OpenCode's
+ * OpenAI-compatible endpoints (https://opencode.ai) enrich the same object
+ * with billing fields — `cost` (USD actually charged) and the `opencode`
+ * metadata block (`billing_source`, `list_cost`, Go `allowance`, billed token
+ * counts). Both are optional so every Ollama-shaped usage object stays
+ * assignable; see `src/opencode/usage.ts` for the field semantics and the
+ * `OpenCodeGoClient` for the service that produces them.
+ */
 export interface OpenAIUsage {
   readonly prompt_tokens: number;
   readonly completion_tokens: number;
@@ -250,6 +262,10 @@ export interface OpenAIUsage {
         readonly cached_tokens?: number | undefined;
       }
     | undefined;
+  /** OpenCode only: US dollars actually charged (`0` for free models and Go within limits). */
+  readonly cost?: number | undefined;
+  /** OpenCode only: billing metadata — `billing_source`, `list_cost`, `allowance`, billed tokens. */
+  readonly opencode?: OpenCodeUsageMetadata | undefined;
 }
 
 export interface OpenAIChatCompletionResponse {
@@ -617,6 +633,10 @@ export interface OpenAIResponsesUsage {
   readonly total_tokens: number;
   readonly input_tokens_details?: Record<string, unknown> | undefined;
   readonly output_tokens_details?: Record<string, unknown> | undefined;
+  /** OpenCode only: US dollars actually charged (`0` for free models and Go within limits). */
+  readonly cost?: number | undefined;
+  /** OpenCode only: billing metadata — `billing_source`, `list_cost`, `allowance`, billed tokens. */
+  readonly opencode?: OpenCodeUsageMetadata | undefined;
 }
 
 /** Non-stateful response shape for the Ollama Responses compatibility endpoint. */
