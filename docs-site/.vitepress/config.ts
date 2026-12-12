@@ -82,6 +82,7 @@ export default defineConfig({
           { text: 'Structured Output', link: '/guide/structured-output' },
           { text: 'Testing with the Mock Server', link: '/guide/testing' },
           { text: 'Contract-First Architecture', link: '/guide/contract-first' },
+          { text: 'Self-Improving CI (ci-agent)', link: '/guide/ci-agent' },
         ],
       },
       {
