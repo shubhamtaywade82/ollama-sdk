@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.29.0](https://github.com/shubhamtaywade82/ollama-sdk/compare/v1.28.0...v1.29.0) (2026-12-12)
+
+
+### Features
+
+* add OpenCode Go client (sessions, catalog, usage windows, billing, allowance guard) ([#161](https://github.com/shubhamtaywade82/ollama-sdk/issues/161)) ([100e769](https://github.com/shubhamtaywade82/ollama-sdk/commit/100e76931e70f6ff239acac40be2aa5ee95c33ee))
+
 ## [1.28.0](https://github.com/shubhamtaywade82/ollama-sdk/compare/v1.27.3...v1.28.0) (2026-12-11)
 
 
