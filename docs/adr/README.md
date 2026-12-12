@@ -23,7 +23,7 @@ Format: one Markdown file per decision, numbered sequentially, following
 | [0012](./0012-mcp-remote-transport-boundary.md)                                     | MCP Remote Transport Boundary                                                                                            |
 | [0013](./0013-contract-first-architecture.md)                                       | Contract-First Hybrid Architecture (Wave 1)                                                                              |
 | [0014](./0014-generated-surface-and-runtime-seam.md)                                | Generated Surface and Runtime Seam (Waves 2+3)                                                                           |
-| [0015](./0015-field-level-parity-migration.md)                                      | Field-Level Parity Migration into Overlays (Wave 5)                                                                      |
+| [0015](./0015-field-level-parity-migration.md)                                       | Field-Level Parity Migration into Overlays (Wave 5)                                                                      |
 | [0016](./0016-mcp-tool-generation.md)                                               | MCP Tool Generation from the IR (Wave 6)                                                                                 |
 | [0017](./0017-retire-legacy-parity-manifest.md)                                     | Retire the Legacy Parity Manifest (Wave 7)                                                                               |
 | [0018](./0018-runtime-unification.md)                                               | Runtime Unification — OllamaClient → OllamaRuntime Bridge (Wave 8)                                                       |
@@ -37,7 +37,7 @@ Format: one Markdown file per decision, numbered sequentially, following
 | [0026](./0026-context-discovery-history-compaction-model-affinity.md)               | Context-Window Discovery, History Compaction, Model-Affinity Scheduling                                                  |
 | [0027](./0027-agent-cycle-detection-url-join-history-hygiene.md)                    | Agent Cycle Detection, URL-Join Hardening, Vision-History Hygiene                                                        |
 | [0028](./0028-telemetry-normalization-host-affinity-root-ping.md)                   | Telemetry Normalization, Dynamic Host Model-Affinity Routing, Root Liveness Probe                                        |
-| [0029](./0029-public-testing-subpath-speculative-draft-conveniences.md)             | Public Testing Subpath, Speculative-Draft Conveniences                                                                   |
+| [0029](./0029-public-testing-subpath-speculative-draft-conveniences.md)            | Public Testing Subpath, Speculative-Draft Conveniences                                                                   |
 | [0030](./0030-draft-benchmark-request-aware-mock-routes.md)                         | Draft Benchmark Utility, Request-Aware Mock Routes                                                                       |
 | [0031](./0031-stream-observation-network-classification-context-recommendations.md) | Stream Observation (`observeStream`), Network-Error Classification, Context-Window Recommendations                       |
 | [0032](./0032-streaming-blob-uploads-tracing-verdicts-view-safety.md)               | Streaming Blob Uploads (`duplex:'half'`, Two-Pass File Upload), Tracing-Header Verdicts, Typed-Array View Safety         |
@@ -51,6 +51,7 @@ Format: one Markdown file per decision, numbered sequentially, following
 | [0040](./0040-release-please-versioning.md)                                     | Automated Versioning with release-please: Conventional-Commit Bumps, Chained Publish |
 | [0041](./0041-vision-resolution-trust-boundaries.md)                             | Vision Resolution Trust Boundaries: Byte Caps, Timeouts, Redirect Re-Validation, SSRF Guard |
 | [0042](./0042-release-preflight-and-generated-changelog.md)                     | Release Preflight (`release:check`), Shared Tarball Verification, Generated Changelog |
+| [0043](./0043-opencode-go-first-class-client.md)                                 | OpenCode Go as a First-Class Provider Client — Sessions, Catalog, Usage Windows, Billing, Allowance Guard |
 
 ADRs 0013-0021 form a connected series documenting the contract-first hybrid
 architecture: a single canonical IR (`contracts/ir/ollama.ir.json`) drives
