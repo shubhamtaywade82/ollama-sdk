@@ -37,7 +37,7 @@ jobs:
       - name: Check required credentials
         id: guard
         env:
-          CI_AGENT_APP_ID: ${{ secrets.CI_AGENT_APP_ID }}
+          CI_AGENT_APP_ID: ${{ vars.CI_AGENT_APP_ID }}
           CI_AGENT_APP_PRIVATE_KEY: ${{ secrets.CI_AGENT_APP_PRIVATE_KEY }}
           OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
         run: |
@@ -55,7 +55,7 @@ jobs:
         id: app-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
         with:
-          app-id: ${{ secrets.CI_AGENT_APP_ID }}
+          app-id: ${{ vars.CI_AGENT_APP_ID }}
           private-key: ${{ secrets.CI_AGENT_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-pull-requests: write
