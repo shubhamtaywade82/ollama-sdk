@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   DEFAULT_FETCH_BACKOFF_CONFIG,
   RETRYABLE_STATUS_CODES,
@@ -17,6 +17,10 @@ import {
  * These tests stub `fetch` to verify the retry loop, sleep timing,
  * and abort-signal propagation without making real HTTP requests.
  */
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 /** Build a fake Response object compatible with WHATWG fetch. */
 function fakeResponse(status: number, body: unknown = { ok: true }): Response {
@@ -205,6 +209,10 @@ describe('fetchWithBackoff: abort signal', () => {
   });
 
   it('aborts mid-backoff-sleep when signal fires during retry', async () => {
+    // Full jitter can yield a near-zero delay, which would let the retry start
+    // before the 5 ms abort below. Pin the jitter so the 10 s sleep is still
+    // in flight when the signal fires.
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
     const fetchImpl = vi.fn().mockResolvedValue(fakeResponse(503));
     const controller = new AbortController();
     const retryPromise = fetchWithBackoff(
