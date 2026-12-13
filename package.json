@@ -129,6 +129,16 @@
         "types": "./dist/mcp-generated.d.cts",
         "default": "./dist/mcp-generated.cjs"
       }
+    },
+    "./adapter": {
+      "import": {
+        "types": "./dist/adapter.d.ts",
+        "default": "./dist/adapter.js"
+      },
+      "require": {
+        "types": "./dist/adapter.d.cts",
+        "default": "./dist/adapter.cjs"
+      }
     }
   },
   "typesVersions": {
@@ -156,6 +166,9 @@
       ],
       "mcp/generated": [
         "dist/mcp-generated.d.ts"
+      ],
+      "adapter": [
+        "dist/adapter.d.ts"
       ]
     }
   },
@@ -258,5 +271,8 @@
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.0.5",
     "zod": "^4.6.6"
+  },
+  "dependencies": {
+    "@agentic-sdlc-kit/contracts": "^2.0.0"
   }
 }

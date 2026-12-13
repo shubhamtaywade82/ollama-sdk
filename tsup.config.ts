@@ -4,6 +4,7 @@ import { copyFileSync, mkdirSync } from 'node:fs';
 export default defineConfig({
   entry: {
     index: 'src/index.ts',
+    adapter: 'src/adapter/index.ts',
     skills: 'src/skills/index.ts',
     'mcp-stdio': 'src/mcp/stdio.ts',
     'mcp-http': 'src/mcp/http.ts',
