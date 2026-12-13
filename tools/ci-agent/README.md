@@ -11,7 +11,7 @@ or publish npm packages.
 an open same-repository pull request. It is also available through
 `workflow_dispatch` for an operator-triggered scan.
 
-The workflow installs the pinned `@nemesis-oss/nexum@2.0.0` CLI separately.
+The workflow installs Nexum from a full, reviewed Git commit SHA separately. Do not use the npm `2.0.0` tag for this integration: the published tag predates the deterministic-first/retry-setup change merged in [Nexum PR #101](https://github.com/shubhamtaywade82/nexum/pull/101). The workflow currently pins commit `9c00b623443bd8a6346ee48f737eb2d655f894a6`, which contains that change.
 Do not add Nexum as a dependency of this SDK: Nexum already depends on
 `@nemesis-oss/ollama-sdk`, so doing so would create a circular package
 dependency.
