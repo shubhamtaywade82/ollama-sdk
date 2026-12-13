@@ -7,6 +7,15 @@ on:
     types: [completed]
   # Explicit operator-triggered scan of current failing heads.
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Manual run mode'
+        required: true
+        type: choice
+        default: plan
+        options:
+          - plan
+          - tick
 
 permissions:
   contents: read
@@ -87,7 +96,9 @@ jobs:
 
       - name: Install pinned Nexum runtime
         if: steps.guard.outputs.available == 'true'
-        run: npm install --global @nemesis-oss/nexum@2.0.0
+        # npm tag v2.0.0 predates Nexum PR #101. Pin the reviewed source commit
+          # containing deterministic-first verification and retry setup.
+          run: npm install --global git+https://github.com/shubhamtaywade82/nexum.git#9c00b623443bd8a6346ee48f737eb2d655f894a6
 
       - name: Build Nexum's isolated repair image
         if: steps.guard.outputs.available == 'true'
@@ -143,7 +154,7 @@ jobs:
               'npm run verify:consumer-types',
             ],
             verify_timeout_sec: 1800,
-            max_heal_attempts_per_lineage: 1,
+            max_heal_attempts_per_lineage: 3,
             max_heals_per_tick: 1,
             max_open_prs_per_base: 1,
             max_changed_files: 25,
@@ -190,8 +201,15 @@ jobs:
 
       - name: Run Nexum CI Healer
         if: steps.guard.outputs.available == 'true'
-        run: nexum ci-healer tick --config "$RUNNER_TEMP/nexum-ci-healer-state/config.json"
+        run: |
+          CONFIG="$RUNNER_TEMP/nexum-ci-healer-state/config.json"
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" && "$HEALER_MODE" == "plan" ]]; then
+            nexum ci-healer plan --config "$CONFIG"
+          else
+            nexum ci-healer tick --config "$CONFIG"
+          fi
         env:
+          HEALER_MODE: ${{ inputs.mode || 'tick' }}
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           OLLAMA_HOST: https://ollama.com
           OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
