@@ -97,8 +97,8 @@ jobs:
       - name: Install pinned Nexum runtime
         if: steps.guard.outputs.available == 'true'
         # npm tag v2.0.0 predates Nexum PR #101. Pin the reviewed source commit
-          # containing deterministic-first verification and retry setup.
-          run: npm install --global git+https://github.com/shubhamtaywade82/nexum.git#9c00b623443bd8a6346ee48f737eb2d655f894a6
+        # containing deterministic-first verification and retry setup.
+        run: npm install --global git+https://github.com/shubhamtaywade82/nexum.git#9c00b623443bd8a6346ee48f737eb2d655f894a6
 
       - name: Build Nexum's isolated repair image
         if: steps.guard.outputs.available == 'true'
