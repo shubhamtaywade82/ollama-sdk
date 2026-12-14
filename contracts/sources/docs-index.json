@@ -8,8 +8,8 @@
       "path": "contracts/sources/ollama.openapi.yaml",
       "upstream": "https://github.com/ollama/ollama/blob/main/docs/openapi.yaml",
       "upstreamPath": "docs/openapi.yaml",
-      "pinnedSha": "cee14658c8cf689700de647ed8e23359bc3248eb",
-      "pinnedAt": "2026-12-07"
+      "pinnedSha": "bc494be5029457f3dc44d502e07ba9ac5cc7b60e",
+      "pinnedAt": "2026-12-14"
     },
     {
       "id": "openai-compatibility",

@@ -18,4 +18,11 @@ export const ChatStreamEventSchema = z.object({
     })
     .optional(),
   done: z.boolean().optional(),
+  done_reason: z.string().optional(),
+  total_duration: z.number().optional(),
+  load_duration: z.number().optional(),
+  prompt_eval_count: z.number().optional(),
+  prompt_eval_duration: z.number().optional(),
+  eval_count: z.number().optional(),
+  eval_duration: z.number().optional(),
 });

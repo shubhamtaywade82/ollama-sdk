@@ -27,4 +27,18 @@ export interface ChatStreamEvent {
     | undefined;
   /** True for the final event in the stream */
   readonly done?: boolean | undefined;
+  /** Reason the stream ended (e.g. "stop", "length") */
+  readonly done_reason?: string | undefined;
+  /** Time spent generating the response in nanoseconds */
+  readonly total_duration?: number | undefined;
+  /** Time spent loading the model in nanoseconds */
+  readonly load_duration?: number | undefined;
+  /** Number of input tokens in the prompt */
+  readonly prompt_eval_count?: number | undefined;
+  /** Time spent evaluating uncached prompt tokens in nanoseconds */
+  readonly prompt_eval_duration?: number | undefined;
+  /** Number of output tokens generated in the response */
+  readonly eval_count?: number | undefined;
+  /** Time spent generating tokens in nanoseconds */
+  readonly eval_duration?: number | undefined;
 }

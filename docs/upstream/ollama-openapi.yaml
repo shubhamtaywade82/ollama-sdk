@@ -1,4 +1,4 @@
-# Pinned from https://raw.githubusercontent.com/ollama/ollama/cee14658c8cf689700de647ed8e23359bc3248eb/docs/openapi.yaml (source SHA: cee14658c8cf689700de647ed8e23359bc3248eb, content hash: ddde0b0c632bdb64) on 2026-12-07.
+# Pinned from https://raw.githubusercontent.com/ollama/ollama/bc494be5029457f3dc44d502e07ba9ac5cc7b60e/docs/openapi.yaml (source SHA: bc494be5029457f3dc44d502e07ba9ac5cc7b60e, content hash: 3cc5d640be8bcaf9) on 2026-12-14.
 # Run `npm run contract:fetch` to refresh.
 openapi: 3.1.0
 info:
@@ -404,6 +404,27 @@ components:
         done:
           type: boolean
           description: True for the final event in the stream
+        done_reason:
+          type: string
+          description: Reason the stream ended (e.g. "stop", "length")
+        total_duration:
+          type: integer
+          description: Time spent generating the response in nanoseconds
+        load_duration:
+          type: integer
+          description: Time spent loading the model in nanoseconds
+        prompt_eval_count:
+          type: integer
+          description: Number of input tokens in the prompt
+        prompt_eval_duration:
+          type: integer
+          description: Time spent evaluating uncached prompt tokens in nanoseconds
+        eval_count:
+          type: integer
+          description: Number of output tokens generated in the response
+        eval_duration:
+          type: integer
+          description: Time spent generating tokens in nanoseconds
     ThinkValue:
       description: Controls a model's thinking output. Use `/api/show` to discover the supported values and default for the selected model. `true` requests thinking, `false` requests no thinking output, and `null` uses the model default. String values are model-defined; supported names must match `/api/show` exactly. Numbers are not supported.
       oneOf:
