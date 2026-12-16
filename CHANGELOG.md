@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.30.0](https://github.com/shubhamtaywade82/ollama-sdk/compare/v1.29.0...v1.30.0) (2026-12-16)
+
+
+### Features
+
+* add /adapter subpath implementing ModelPort (T4.4) ([#168](https://github.com/shubhamtaywade82/ollama-sdk/issues/168)) ([5b6007d](https://github.com/shubhamtaywade82/ollama-sdk/commit/5b6007d0ccef71fa82b69845574273eb064a8110))
+* **contract:** re-pin drifted upstream docs sources (automated) ([#170](https://github.com/shubhamtaywade82/ollama-sdk/issues/170)) ([07953c6](https://github.com/shubhamtaywade82/ollama-sdk/commit/07953c6bfaef6d1675afd395fe66cf204e7a4225))
+
 ## [1.29.0](https://github.com/shubhamtaywade82/ollama-sdk/compare/v1.28.0...v1.29.0) (2026-12-12)
 
 
