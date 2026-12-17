@@ -79,3 +79,29 @@ describe('publish invariants across workflows', () => {
     expect(runs).toContain('npm run verify:tarball');
   });
 });
+
+describe('CodeQL action pins', () => {
+  // A split bump (init on one version, analyze on another) fails analysis with
+  // "Loaded a configuration file for version X, but running version Y".
+  it('uses one commit for every codeql-action step', () => {
+    const refs: string[] = [];
+    for (const file of readdirSync(WORKFLOW_DIR).filter((name) => name.endsWith('.yml'))) {
+      const text = readFileSync(resolve(WORKFLOW_DIR, file), 'utf8');
+      for (const match of text.matchAll(/uses:\s*github\/codeql-action\/[\w-]+@(\S+)/g)) {
+        refs.push(match[1] ?? '');
+      }
+    }
+    expect(refs.length).toBeGreaterThan(0);
+    expect(new Set(refs).size).toBe(1);
+  });
+
+  it('groups codeql-action bumps in Dependabot', () => {
+    const config = load(readFileSync(resolve(WORKFLOW_DIR, '../dependabot.yml'), 'utf8')) as {
+      updates: { 'package-ecosystem': string; groups?: Record<string, { patterns: string[] }> }[];
+    };
+    const actions = config.updates.find(
+      (update) => update['package-ecosystem'] === 'github-actions',
+    );
+    expect(actions?.groups?.['codeql-action']?.patterns).toContain('github/codeql-action/*');
+  });
+});
