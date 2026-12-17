@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.30.1](https://github.com/shubhamtaywade82/ollama-sdk/compare/v1.30.0...v1.30.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **ci-agent:** address issue [#186](https://github.com/shubhamtaywade82/ollama-sdk/issues/186) (attempt 1) ([#187](https://github.com/shubhamtaywade82/ollama-sdk/issues/187)) ([c6c8151](https://github.com/shubhamtaywade82/ollama-sdk/commit/c6c81513042b7408e0f011ad7c769bccaa09da68))
+
 ## [1.30.0](https://github.com/shubhamtaywade82/ollama-sdk/compare/v1.29.0...v1.30.0) (2026-12-16)
 
 
