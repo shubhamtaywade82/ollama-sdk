@@ -29,6 +29,18 @@ export class OllamaModelPort implements ModelPort {
     this.defaultModel = opts.defaultModel ?? 'llama3.2';
   }
 
+  /**
+   * Complete a single prompt via the underlying Ollama client's
+   * non-streaming chat endpoint.
+   *
+   * @param req - The model request. `req.prompt` is sent as a single
+   *   user message; `req.model`, when provided, overrides the adapter's
+   *   default model tag (default: `llama3.2`).
+   * @returns The provider's completion text in `text`, along with usage
+   *   telemetry in `usage`: `input_tokens` maps to `prompt_eval_count`
+   *   and `output_tokens` maps to `eval_count`, both falling back to 0
+   *   when the provider omits the counts.
+   */
   async complete(req: ModelRequest): Promise<ModelResponse> {
     const res = await this.client.chat({
       model: req.model ?? this.defaultModel,
