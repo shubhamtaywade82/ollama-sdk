@@ -39,3 +39,10 @@ updates:
     labels:
       - dependencies
       - ci
+    groups:
+      # init, autobuild and analyze must run the same CodeQL version, or
+      # analyze fails. One PR moves them together.
+      codeql-action:
+        patterns:
+          - 'github/codeql-action'
+          - 'github/codeql-action/*'
