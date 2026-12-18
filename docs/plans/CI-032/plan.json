@@ -1,0 +1,36 @@
+{
+  "featureId": "CI-032",
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "description": "Add single-CI-authority Vitest guard, retire tools/ci-agent and ai-release-readiness.yml, migrate ai-autofix.yml from Nexum CI Healer to standalone ci-agent mode: fix, and clean up scripts and docs",
+      "acceptanceCriteria": [
+        "ACC-001: tools/ci-agent/, .github/workflows/ai-release-readiness.yml, test:ci-agent, and typecheck:ci-agent are removed with no live references.",
+        "ACC-002: Nexum CI Healer and AGENTS.md are retired and .github/workflows/ai-autofix.yml invokes standalone shubhamtaywade82/ci-agent/action mode: fix with .nemesis/ci-agent.yml.",
+        "ACC-003: test/ci-authority.test.ts fails as assertions pre-retirement and passes post-retirement.",
+        "ACC-004: All repository quality, test, coverage, and package verification checks pass."
+      ],
+      "verification": {
+        "command": ["npx", "vitest", "run", "test/ci-authority.test.ts"],
+        "expectedStatus": "passed"
+      },
+      "dependencies": [],
+      "likelyFiles": [
+        "test/ci-authority.test.ts",
+        "package.json",
+        ".github/workflows/ci.yml",
+        ".github/workflows/ai-autofix.yml",
+        ".github/workflows/ai-release-readiness.yml",
+        "scripts/auto-fix-ci.ts",
+        "CONTRIBUTING.md",
+        "AGENTS.md",
+        "docs-site/guide/ci-agent.md",
+        "tools/ci-agent/package.json"
+      ],
+      "estimatedScope": "m",
+      "risk": "low"
+    }
+  ],
+  "edges": [],
+  "verticalSlices": [["TASK-001"]]
+}

@@ -40,8 +40,6 @@ npm run format:check
 npm run lint
 npm run typecheck
 npm run typecheck:examples
-npm run typecheck:ci-agent
-npm run test:ci-agent
 npm test
 npm run build
 ```

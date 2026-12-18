@@ -10,7 +10,6 @@ const directories = [
   'docs-site',
   'src',
   'test',
-  'tools',
   'scripts',
   'examples',
   'lab',
