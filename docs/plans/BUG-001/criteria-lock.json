@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "featureId": "BUG-001",
+  "lockedAt": "2026-12-18T06:09:41.102Z",
+  "lockedBy": {
+    "kind": "agent",
+    "host": "gemini"
+  },
+  "entries": [
+    {
+      "taskId": "TASK-001",
+      "criteria": [
+        "ACC-001: test/api-parity-status.test.ts fails on truncation assertion before fix and passes after.",
+        "ACC-002: Contract validation, diff, strict drift, codegen, and live verify:contract-parity pass.",
+        "ACC-003: .prettierignore and .gitignore ignore .worktrees/ and .ai-kit/{state,journal,reports}/ cleanly.",
+        "ACC-004: Lint, format:check, typecheck, examples, full unit suite, and build pass."
+      ],
+      "criteriaHash": "8f1585b111790d2b1c7b8d4f8751b93512e5ff8c6a6ec0fefae177ff887fb375"
+    }
+  ],
+  "lockHash": "758b1a76c217ac83b85433fea44beff7d0441b9a176dd7cee8d3e90082b01329"
+}

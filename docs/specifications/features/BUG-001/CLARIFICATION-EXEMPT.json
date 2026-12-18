@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "featureId": "BUG-001",
+  "reason": "Pre-staged upstream\n    truncation parity sync and .prettierignore fix",
+  "exemptedBy": "human",
+  "exemptedAt": "2026-12-18T06:09:08.060Z"
+}
