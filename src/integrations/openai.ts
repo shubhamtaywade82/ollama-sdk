@@ -556,7 +556,7 @@ export interface OpenAIResponsesRequest {
   readonly previous_response_id?: string | undefined;
   /** @remarks Not supported by Ollama, which is stateless across calls — accepted but ignored. */
   readonly conversation?: string | undefined;
-  /** @remarks Documented as unsupported by Ollama — accepted but ignored. */
+  /** @remarks Supported by Ollama (local server): `auto` or `disabled`, defaults to `disabled`. */
   readonly truncation?: string | undefined;
   readonly reasoning?: { readonly effort?: OpenAIReasoningEffort | undefined } | undefined;
   /** Ollama extension: boolean, model-defined string, or null for model default. */
@@ -564,13 +564,13 @@ export interface OpenAIResponsesRequest {
 }
 
 /**
- * Strict Ollama-documented Responses request: excludes the stateful fields
- * (`previous_response_id`, `conversation`) and `truncation`, which Ollama documents as
- * unsupported.
+ * Strict Ollama-documented Responses request: excludes only the stateful fields
+ * (`previous_response_id`, `conversation`), which Ollama does not support because
+ * it is stateless across calls. `truncation` is supported (local server).
  */
 export type OllamaOpenAIResponsesRequest = Omit<
   OpenAIResponsesRequest,
-  'previous_response_id' | 'conversation' | 'truncation'
+  'previous_response_id' | 'conversation'
 >;
 
 export type OpenAIResponsesStatus =

@@ -39,3 +39,9 @@ Thumbs.db
 .nexum
 .nexum_history
 .omc
+.worktrees/
+.ai-kit/state/
+.ai-kit/journal/
+.ai-kit/reports/
+
+.worktrees/

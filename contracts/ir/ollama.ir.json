@@ -1385,12 +1385,12 @@
             "top_p",
             "max_output_tokens",
             "reasoning",
-            "think"
+            "think",
+            "truncation"
           ],
           "unsupportedFields": [
             "previous_response_id",
-            "conversation",
-            "truncation"
+            "conversation"
           ],
           "sdkOnlyFields": [
             "parallel_tool_calls"

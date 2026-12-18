@@ -98,8 +98,6 @@ describe('strict Ollama compatibility request types', () => {
     const h: OllamaOpenAIEmbeddingRequest = { model: 'm', input: [1, 2, 3] };
     // @ts-expect-error user is unsupported on /v1/embeddings
     const i: OllamaOpenAIEmbeddingRequest = { model: 'm', input: 'a', user: 'u' };
-    // @ts-expect-error truncation is unsupported on /v1/responses
-    const j: OllamaOpenAIResponsesRequest = { model: 'm', input: 'a', truncation: 'auto' };
     // @ts-expect-error previous_response_id is unsupported (stateless /v1/responses)
     const k: OllamaOpenAIResponsesRequest = { model: 'm', input: 'a', previous_response_id: 'r' };
     // @ts-expect-error tool_choice is unsupported on /v1/messages
@@ -119,7 +117,7 @@ describe('strict Ollama compatibility request types', () => {
         },
       ],
     };
-    expect([a, b, c, d, e, f, g, h, i, j, k, l, remoteImage]).toHaveLength(13);
+    expect([a, b, c, d, e, f, g, h, i, k, l, remoteImage]).toHaveLength(12);
   });
 
   it('keep the broad interop types permissive for drop-in OpenAI payloads', () => {

@@ -189,10 +189,10 @@ operations:
           - 'max_output_tokens'
           - 'reasoning'
           - 'think'
+          - 'truncation'
         unsupportedFields:
           - 'previous_response_id'
           - 'conversation'
-          - 'truncation'
         sdkOnlyFields:
           - 'parallel_tool_calls'
       stream:

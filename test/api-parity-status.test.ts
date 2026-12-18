@@ -129,9 +129,10 @@ describe('API parity against the pinned markdown docs (checkbox state)', () => {
       expect(status(openaiDocs, '/v1/completions', field)).toBe('unsupported');
     }
     expect(status(openaiDocs, '/v1/embeddings', 'user')).toBe('unsupported');
-    for (const field of ['previous_response_id', 'conversation', 'truncation']) {
+    for (const field of ['previous_response_id', 'conversation']) {
       expect(status(openaiDocs, '/v1/responses', field)).toBe('unsupported');
     }
+    expect(status(openaiDocs, '/v1/responses', 'truncation')).toBe('supported');
     for (const field of ['tool_choice', 'metadata']) {
       expect(status(anthropicDocs, '/v1/messages', field)).toBe('unsupported');
     }
