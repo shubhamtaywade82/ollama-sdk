@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.30.2](https://github.com/shubhamtaywade82/ollama-sdk/compare/v1.30.1...v1.30.2) (2026-12-18)
+
+
+### Bug Fixes
+
+* **contracts:** refresh IR sourceHash and ignore worktrees in Prettier (BUG-001) ([7be9d7e](https://github.com/shubhamtaywade82/ollama-sdk/commit/7be9d7ead818e6fd37146f16d4a8c4a36091fb2d))
+* **contracts:** refresh IR sourceHash and ignore worktrees in Prettier (BUG-001) ([#191](https://github.com/shubhamtaywade82/ollama-sdk/issues/191)) ([0b3cf33](https://github.com/shubhamtaywade82/ollama-sdk/commit/0b3cf3322afe8aeb7716548339596c118dd1fc24))
+* treat truncation as supported on /v1/responses ([48e9c05](https://github.com/shubhamtaywade82/ollama-sdk/commit/48e9c051cdb39976902ae7d0a614e9071bf1360b))
+
 ## [1.30.1](https://github.com/shubhamtaywade82/ollama-sdk/compare/v1.30.0...v1.30.1) (2026-12-17)
 
 
