@@ -11,12 +11,12 @@ tools establish facts, the model explains and proposes, policy gates every
 action, and normal CI plus human review decide acceptance. **The agent never
 approves or merges a pull request.**
 
-Three workflows form a closed loop that lets the repository find its own
-weaknesses and propose fixes as draft PRs:
+Four workflows form the standalone `ci-agent` automation layer:
 
 | Workflow | Trigger | What it does |
 | --------- | ------- | ------------ |
 | `ai-review.yml` | after green CI on a PR | Advisory COMMENT-only review of the changed files (focused kinds: correctness, security, testing, …) |
+| `ai-autofix.yml` | after failed CI on an opted-in PR | Bounded draft-PR repair (`mode: fix`, requiring `nemesis:autofix`) using `.nemesis/ci-agent.yml` |
 | `ai-scan.yml` | weekly (Mon 09:10 IST) | Runs the manifest's toolchain commands, records evidence, and opens prioritized improvement issues (max 15 per run) |
 | `ai-improve.yml` | weekdays (09:53 IST) or manual | Picks the highest-priority open issue carrying the `nemesis:autofix` label and opens a **draft PR** that fixes it |
 
@@ -104,13 +104,13 @@ missing piece degrades to a benign skip (exit 0), never a red CI run.
 
 | Name | Kind | Needed by |
 | ---- | ---- | --------- |
-| `OLLAMA_API_KEY` | Secret | review / scan / improve (Ollama Cloud inference) |
+| `OLLAMA_API_KEY` | Secret | review / autofix / scan / improve (Ollama Cloud inference) |
 | `OLLAMA_MODEL_REVIEW` | Variable | advisory review model tag |
 | `OLLAMA_MODEL_FIX` | Variable | draft-fix model tag |
 | `OLLAMA_MODEL_SCAN` | Variable | improvement scan model tag |
-| `CI_AGENT_APP_ID` | Variable | ai-improve (draft-PR pushes that must trigger CI) |
-| `CI_AGENT_APP_PRIVATE_KEY` | Secret | ai-improve (GitHub App private key) |
-| `nemesis:autofix` | Label | the human opt-in gate on issues |
+| `CI_AGENT_APP_ID` | Variable | ai-autofix / ai-improve (draft-PR pushes that must trigger CI) |
+| `CI_AGENT_APP_PRIVATE_KEY` | Secret | ai-autofix / ai-improve (GitHub App private key) |
+| `nemesis:autofix` | Label | the human opt-in gate on issues and PR autofix |
 
 The GitHub App must be installed on this repository with **Actions: read,
 Contents: write, Issues: write, Pull requests: write** — the improve workflow
