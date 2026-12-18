@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "featureId": "CI-032",
+  "lockedAt": "2026-12-18T00:11:20.405Z",
+  "lockedBy": {
+    "kind": "agent",
+    "host": "gemini"
+  },
+  "entries": [
+    {
+      "taskId": "TASK-001",
+      "criteria": [
+        "ACC-001: tools/ci-agent/, .github/workflows/ai-release-readiness.yml, test:ci-agent, and typecheck:ci-agent are removed with no live references.",
+        "ACC-002: Nexum CI Healer and AGENTS.md are retired and .github/workflows/ai-autofix.yml invokes standalone shubhamtaywade82/ci-agent/action mode: fix with .nemesis/ci-agent.yml.",
+        "ACC-003: test/ci-authority.test.ts fails as assertions pre-retirement and passes post-retirement.",
+        "ACC-004: All repository quality, test, coverage, and package verification checks pass."
+      ],
+      "criteriaHash": "418b109e5845752957bd1358c4893ffe0046eb20f4de9a17fb18e8c49d5b30d7"
+    }
+  ],
+  "lockHash": "985fb37370ddd4105a6a6cbbd941f1d5d934e42b3176777b92fa1f9f3d5ee48e"
+}
