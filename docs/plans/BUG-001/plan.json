@@ -1,0 +1,34 @@
+{
+  "featureId": "BUG-001",
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "description": "Update OpenAI Responses truncation parity across contracts, upstream docs, integration types, and parity tests, and ignore .worktrees/ and .ai-kit/ state in .gitignore and .prettierignore",
+      "acceptanceCriteria": [
+        "ACC-001: test/api-parity-status.test.ts fails on truncation assertion before fix and passes after.",
+        "ACC-002: Contract validation, diff, strict drift, codegen, and live verify:contract-parity pass.",
+        "ACC-003: .prettierignore and .gitignore ignore .worktrees/ and .ai-kit/{state,journal,reports}/ cleanly.",
+        "ACC-004: Lint, format:check, typecheck, examples, full unit suite, and build pass."
+      ],
+      "verification": {
+        "command": ["npx", "vitest", "run", "test/api-parity-status.test.ts"],
+        "expectedStatus": "passed"
+      },
+      "dependencies": [],
+      "likelyFiles": [
+        "test/api-parity-status.test.ts",
+        "test/strict-compat-types.test.ts",
+        "contracts/overlays/openai.yaml",
+        "contracts/ir/ollama.ir.json",
+        "docs/upstream/ollama-openai-compatibility.mdx",
+        "src/integrations/openai.ts",
+        ".gitignore",
+        ".prettierignore"
+      ],
+      "estimatedScope": "s",
+      "risk": "low"
+    }
+  ],
+  "edges": [],
+  "verticalSlices": [["TASK-001"]]
+}
