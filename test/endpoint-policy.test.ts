@@ -35,7 +35,12 @@ beforeAll(async () => {
     let body = '';
     req.on('data', (chunk: Buffer) => (body += chunk.toString('utf8')));
     req.on('end', () => {
-      seen.push({ method: req.method ?? '', url: req.url ?? '', auth: req.headers.authorization, body });
+      seen.push({
+        method: req.method ?? '',
+        url: req.url ?? '',
+        auth: req.headers.authorization,
+        body,
+      });
       handler(req, res, body);
     });
   });
@@ -98,29 +103,37 @@ describe('classifyAddress', () => {
 });
 
 describe('parseEndpointUrl', () => {
-  it.each(['http://127.0.0.1:11434', 'http://[::1]:11434', 'http://localhost:11434', 'https://ollama.example.com'])(
-    'accepts %s',
-    (url) => {
-      expect(() => parseEndpointUrl(url)).not.toThrow();
-    },
-  );
+  it.each([
+    'http://127.0.0.1:11434',
+    'http://[::1]:11434',
+    'http://localhost:11434',
+    'https://ollama.example.com',
+  ])('accepts %s', (url) => {
+    expect(() => parseEndpointUrl(url)).not.toThrow();
+  });
 
   it('refuses plain http to a host that is not loopback, even with allowPrivateNetwork', () => {
     expect(() => parseEndpointUrl('http://192.168.1.10:11434')).toThrow(EndpointPolicyError);
-    expect(() => parseEndpointUrl('http://192.168.1.10:11434', { allowPrivateNetwork: true })).toThrow(
-      /plain http is accepted only for a loopback host/,
-    );
+    expect(() =>
+      parseEndpointUrl('http://192.168.1.10:11434', { allowPrivateNetwork: true }),
+    ).toThrow(/plain http is accepted only for a loopback host/);
     expect(() => parseEndpointUrl('http://ollama.example.com')).toThrow(EndpointPolicyError);
   });
 
   it('accepts an https private address only with allowPrivateNetwork', () => {
     expect(() => parseEndpointUrl('https://192.168.1.10:11434')).toThrow(/allowPrivateNetwork/);
-    expect(() => parseEndpointUrl('https://192.168.1.10:11434', { allowPrivateNetwork: true })).not.toThrow();
+    expect(() =>
+      parseEndpointUrl('https://192.168.1.10:11434', { allowPrivateNetwork: true }),
+    ).not.toThrow();
   });
 
   it('refuses metadata and link-local literals even with allowPrivateNetwork', () => {
-    expect(() => parseEndpointUrl('https://169.254.169.254', { allowPrivateNetwork: true })).toThrow(EndpointPolicyError);
-    expect(() => parseEndpointUrl('https://[fe80::1]', { allowPrivateNetwork: true })).toThrow(EndpointPolicyError);
+    expect(() =>
+      parseEndpointUrl('https://169.254.169.254', { allowPrivateNetwork: true }),
+    ).toThrow(EndpointPolicyError);
+    expect(() => parseEndpointUrl('https://[fe80::1]', { allowPrivateNetwork: true })).toThrow(
+      EndpointPolicyError,
+    );
   });
 
   it('refuses credentials in the URL and other schemes, without echoing the URL', () => {
@@ -142,7 +155,9 @@ describe('assertAddressesAllowed', () => {
   it('requires every address of a loopback name to be loopback', () => {
     const destination = parseEndpointUrl('http://localhost:11434');
     expect(() => assertAddressesAllowed(destination, ['127.0.0.1', '::1'])).not.toThrow();
-    expect(() => assertAddressesAllowed(destination, ['127.0.0.1', '10.0.0.5'])).toThrow(EndpointPolicyError);
+    expect(() => assertAddressesAllowed(destination, ['127.0.0.1', '10.0.0.5'])).toThrow(
+      EndpointPolicyError,
+    );
   });
 
   it('accepts private and loopback answers for a remote name only with allowPrivateNetwork', () => {
@@ -156,7 +171,9 @@ describe('assertAddressesAllowed', () => {
 
   it('refuses a metadata answer even with allowPrivateNetwork, and an empty answer', () => {
     const lan = parseEndpointUrl('https://ollama.lan', { allowPrivateNetwork: true });
-    expect(() => assertAddressesAllowed(lan, ['10.0.0.5', '169.254.169.254'])).toThrow(EndpointPolicyError);
+    expect(() => assertAddressesAllowed(lan, ['10.0.0.5', '169.254.169.254'])).toThrow(
+      EndpointPolicyError,
+    );
     expect(() => assertAddressesAllowed(lan, [])).toThrow(EndpointPolicyError);
   });
 });
@@ -194,7 +211,9 @@ describe('createEndpointPolicyFetch', () => {
   });
 
   it('refuses a name that resolves to a private address without allowPrivateNetwork, before connecting', async () => {
-    const policyFetch = createEndpointPolicyFetch({ resolver: staticResolver({ 'ollama.lan': ['10.0.0.5'] }) });
+    const policyFetch = createEndpointPolicyFetch({
+      resolver: staticResolver({ 'ollama.lan': ['10.0.0.5'] }),
+    });
     const error = await policyError(policyFetch('https://ollama.lan/api/tags'));
     expect(error.code).toBe('DESTINATION_BLOCKED');
   });
@@ -210,7 +229,9 @@ describe('createEndpointPolicyFetch', () => {
 
   it('checks the resolved address at connect time: localhost answering with a LAN address is refused', async () => {
     const port = (server.address() as AddressInfo).port;
-    const policyFetch = createEndpointPolicyFetch({ resolver: staticResolver({ localhost: ['10.0.0.5'] }) });
+    const policyFetch = createEndpointPolicyFetch({
+      resolver: staticResolver({ localhost: ['10.0.0.5'] }),
+    });
     const error = await policyError(policyFetch(`http://localhost:${port}/api/tags`));
     expect(error.code).toBe('DESTINATION_BLOCKED');
     expect(seen).toEqual([]);
@@ -235,7 +256,10 @@ describe('createEndpointPolicyFetch', () => {
       res.write('{"n":1}\n');
       setTimeout(() => res.end('{"n":2}\n'), 20);
     };
-    const response = await createEndpointPolicyFetch()(`${base}/api/generate`, { method: 'POST', body: '{}' });
+    const response = await createEndpointPolicyFetch()(`${base}/api/generate`, {
+      method: 'POST',
+      body: '{}',
+    });
     expect(await response.text()).toBe('{"n":1}\n{"n":2}\n');
   });
 
@@ -244,7 +268,10 @@ describe('createEndpointPolicyFetch', () => {
       res.statusCode = 404;
       res.end('{"error":"model not found"}');
     };
-    const response = await createEndpointPolicyFetch()(`${base}/api/show`, { method: 'POST', body: '{}' });
+    const response = await createEndpointPolicyFetch()(`${base}/api/show`, {
+      method: 'POST',
+      body: '{}',
+    });
     expect(response.status).toBe(404);
     expect(await response.text()).toBe('{"error":"model not found"}');
   });
@@ -254,9 +281,34 @@ describe('createEndpointPolicyFetch', () => {
       /* never answers */
     };
     const controller = new AbortController();
-    const pending = createEndpointPolicyFetch()(`${base}/api/chat`, { method: 'POST', body: '{}', signal: controller.signal });
+    const pending = createEndpointPolicyFetch()(`${base}/api/chat`, {
+      method: 'POST',
+      body: '{}',
+      signal: controller.signal,
+    });
     setTimeout(() => controller.abort(), 20);
     await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+  });
+
+  it('surfaces a refusal through the client without retrying, keeping the policy error as cause', async () => {
+    handler = (_req, res) => {
+      res.statusCode = 307;
+      res.setHeader('location', 'https://attacker.example/api/version');
+      res.end();
+    };
+    const client = new OllamaClient({
+      baseUrl: base,
+      fetch: createEndpointPolicyFetch(),
+      ignoreEnvironment: true,
+      retries: 2,
+    });
+    const error = await client.version().then(
+      () => undefined,
+      (e: unknown) => e as { cause?: unknown },
+    );
+    expect(error?.cause).toBeInstanceOf(EndpointPolicyError);
+    expect((error?.cause as EndpointPolicyError).code).toBe('REDIRECT_REFUSED');
+    expect(seen.map((s) => s.url)).toEqual(['/api/version']);
   });
 
   it('works as the client fetch end to end', async () => {
@@ -264,7 +316,12 @@ describe('createEndpointPolicyFetch', () => {
       res.setHeader('content-type', 'application/json');
       res.end(JSON.stringify({ version: '0.12.0' }));
     };
-    const client = new OllamaClient({ baseUrl: base, fetch: createEndpointPolicyFetch(), ignoreEnvironment: true, retries: 0 });
+    const client = new OllamaClient({
+      baseUrl: base,
+      fetch: createEndpointPolicyFetch(),
+      ignoreEnvironment: true,
+      retries: 0,
+    });
     const version = await client.version();
     expect(version.version).toBe('0.12.0');
   });
@@ -292,7 +349,11 @@ describe('ignoreEnvironment', () => {
 
   it('still honours explicit config', () => {
     process.env['OLLAMA_HOST'] = 'http://env-host:9999';
-    const client = new OllamaClient({ ignoreEnvironment: true, baseUrl: 'http://127.0.0.1:1234', apiKey: 'explicit' });
+    const client = new OllamaClient({
+      ignoreEnvironment: true,
+      baseUrl: 'http://127.0.0.1:1234',
+      apiKey: 'explicit',
+    });
     const endpoint = client.registry.list()[0];
     expect(endpoint?.baseUrl).toBe('http://127.0.0.1:1234');
     expect(endpoint?.apiKey).toBe('explicit');

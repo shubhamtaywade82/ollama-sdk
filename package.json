@@ -59,6 +59,16 @@
         "default": "./dist/skills.cjs"
       }
     },
+    "./endpoint-policy": {
+      "import": {
+        "types": "./dist/endpoint-policy.d.ts",
+        "default": "./dist/endpoint-policy.js"
+      },
+      "require": {
+        "types": "./dist/endpoint-policy.d.cts",
+        "default": "./dist/endpoint-policy.cjs"
+      }
+    },
     "./testing": {
       "import": {
         "types": "./dist/testing.d.ts",
@@ -148,6 +158,9 @@
       ],
       "testing": [
         "dist/testing.d.ts"
+      ],
+      "endpoint-policy": [
+        "dist/endpoint-policy.d.ts"
       ],
       "mcp/stdio": [
         "dist/mcp-stdio.d.ts"
