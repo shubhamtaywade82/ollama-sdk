@@ -28,20 +28,34 @@ function readEnv(name: string): string | undefined {
   return typeof process !== 'undefined' && process.env ? process.env[name] : undefined;
 }
 
+/** Whether the `OLLAMA_HOST` / `OLLAMA_API_KEY` environment fallbacks apply. */
+export interface EnvironmentOptions {
+  /** When true, neither variable is read; only explicit config counts. */
+  readonly ignoreEnvironment?: boolean | undefined;
+}
+
 /**
  * Resolves the default single-endpoint `baseUrl`, falling back to the `OLLAMA_HOST`
  * environment variable (the same one the official `ollama` CLI and client libraries
  * read) before `DEFAULT_BASE_URL`. Explicit `config.baseUrl` always wins.
  */
-export function resolveBaseUrl(configBaseUrl?: string | undefined): string {
-  return normalizeBaseUrl(configBaseUrl ?? readEnv('OLLAMA_HOST') ?? DEFAULT_BASE_URL);
+export function resolveBaseUrl(
+  configBaseUrl?: string | undefined,
+  options: EnvironmentOptions = {},
+): string {
+  const envHost = options.ignoreEnvironment === true ? undefined : readEnv('OLLAMA_HOST');
+  return normalizeBaseUrl(configBaseUrl ?? envHost ?? DEFAULT_BASE_URL);
 }
 
 /**
  * Resolves the default single-endpoint `apiKey`, falling back to the `OLLAMA_API_KEY`
  * environment variable before leaving it unset. Explicit `config.apiKey` always wins.
  */
-export function resolveApiKey(configApiKey?: string | undefined): string | undefined {
+export function resolveApiKey(
+  configApiKey?: string | undefined,
+  options: EnvironmentOptions = {},
+): string | undefined {
+  if (options.ignoreEnvironment === true) return configApiKey;
   return configApiKey ?? readEnv('OLLAMA_API_KEY');
 }
 
@@ -54,8 +68,10 @@ export function resolveApiKey(configApiKey?: string | undefined): string | undef
 export function resolveEndpointApiKey(
   configApiKey: string | undefined,
   baseUrl: string,
+  options: EnvironmentOptions = {},
 ): string | undefined {
   if (configApiKey !== undefined) return configApiKey;
+  if (options.ignoreEnvironment === true) return undefined;
   const envKey = readEnv('OLLAMA_API_KEY');
   return envKey !== undefined && isEnvApiKeyHost(baseUrl) ? envKey : undefined;
 }
@@ -86,7 +102,7 @@ export interface OllamaCredentialConfig {
 export function resolveCredentialEndpoints(
   config: Pick<
     OllamaClientConfig,
-    'credentials' | 'modelBindings' | 'defaultCredential' | 'baseUrl'
+    'credentials' | 'modelBindings' | 'defaultCredential' | 'baseUrl' | 'ignoreEnvironment'
   >,
 ): readonly OllamaEndpoint[] {
   if (config.credentials === undefined) return [];
@@ -111,7 +127,9 @@ export function resolveCredentialEndpoints(
     const boundModels = isDefault ? undefined : modelsByCredential.get(id);
     return {
       name: `credential:${id}`,
-      baseUrl: resolveBaseUrl(credential.baseUrl ?? config.baseUrl),
+      baseUrl: resolveBaseUrl(credential.baseUrl ?? config.baseUrl, {
+        ignoreEnvironment: config.ignoreEnvironment,
+      }),
       apiKey: credential.apiKey,
       ...(credential.headers !== undefined ? { headers: credential.headers } : {}),
       ...(boundModels !== undefined ? { models: boundModels } : {}),
@@ -157,6 +175,13 @@ export interface OllamaClientConfig {
    * Node).
    */
   readonly apiKey?: string;
+  /**
+   * When true, the `OLLAMA_HOST` and `OLLAMA_API_KEY` environment fallbacks are not
+   * read: the destination and credential come only from explicit config. Pair it with
+   * the `@nemesis-oss/ollama-sdk/endpoint-policy` fetch so the environment cannot choose
+   * where requests go. Default false (the fallbacks apply).
+   */
+  readonly ignoreEnvironment?: boolean;
   /** Static headers merged into every request. */
   readonly headers?: Record<string, string>;
   /**

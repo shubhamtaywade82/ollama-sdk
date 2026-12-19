@@ -17,6 +17,9 @@ export default defineConfig({
     // dedicated entry point — never imported from src/index.ts, so the main
     // bundle stays Edge/browser-safe.
     testing: 'src/testing/index.ts',
+    // Opt-in endpoint policy (TK-11): Node-only fetch (node:http, node:dns),
+    // kept out of src/index.ts for the same reason as `testing`.
+    'endpoint-policy': 'src/endpoint-policy/index.ts',
   },
   format: ['esm', 'cjs'],
   dts: true,
