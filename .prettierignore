@@ -14,3 +14,7 @@ contracts/ir/
 # Prose: reflowing hand-written docs and changelog entries adds churn
 # without catching bugs.
 *.md
+
+# Vendored mattpocock/skills folders, copied byte for byte from a pinned upstream
+# commit (see .claude/skills/UPSTREAM.md); restyling them is drift.
+.claude/skills/*/
