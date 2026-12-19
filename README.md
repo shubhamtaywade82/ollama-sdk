@@ -1759,6 +1759,43 @@ windows: [...] })` directly with your own `windowMs`/`maxTokens`/`maxRequests` p
 
 ---
 
+### Endpoint Policy (`/endpoint-policy`, opt-in, Node only)
+
+For callers that take the Ollama URL from user configuration and must not be
+steered elsewhere (by DNS, a redirect, or an environment variable), the
+`@nemesis-oss/ollama-sdk/endpoint-policy` subpath provides a `fetch` that
+enforces one destination rule on every request. Pair it with
+`ignoreEnvironment: true` so `OLLAMA_HOST` and `OLLAMA_API_KEY` are not read.
+
+```typescript
+import { OllamaClient } from '@nemesis-oss/ollama-sdk';
+import { createEndpointPolicyFetch } from '@nemesis-oss/ollama-sdk/endpoint-policy';
+
+const client = new OllamaClient({
+  baseUrl: 'http://127.0.0.1:11434',
+  ignoreEnvironment: true,
+  fetch: createEndpointPolicyFetch({ allowPrivateNetwork: false }),
+});
+```
+
+With the policy fetch:
+
+- The URL must be https, or plain http only to a loopback host (`localhost`,
+  `127.0.0.0/8`, `::1`). Credentials in the URL are refused.
+- Every resolved address is checked when the socket connects. A loopback name
+  must resolve only to loopback. A remote name must resolve only to public
+  addresses, unless `allowPrivateNetwork: true` (off by default) also admits
+  RFC 1918, CGNAT, ULA and loopback answers. Link-local and cloud metadata
+  addresses are always refused.
+- Redirects are never followed, so the API key only reaches the configured
+  origin.
+
+A refusal throws `EndpointPolicyError` with `code` `INVALID_ENDPOINT_URL`,
+`DESTINATION_BLOCKED` or `REDIRECT_REFUSED`; through the client it arrives as
+the `cause` of the SDK error and is not retried. The subpath imports
+`node:http`, so it is not part of the Edge-safe main bundle. Remote image URLs
+resolved through the client's `fetch` are held to the same rule.
+
 ### Testing with the In-Memory Mock Server (`/testing`)
 
 The SDK ships its own deterministic test double as a dedicated subpath —
