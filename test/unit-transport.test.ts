@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { calculateBackoff } from '../src/transport/backoff.js';
 import { withRetry } from '../src/transport/retry.js';
 import { createTimeoutSignal } from '../src/transport/timeout.js';
@@ -54,6 +54,10 @@ describe('Unit: Transport & Resilience', () => {
     });
 
     it('cancels an in-progress retry backoff via AbortSignal', async () => {
+      // Backoff uses full jitter (0..ceiling). Pin the jitter so the backoff is ~5s and the abort
+      // below always lands inside it; with Math.random() near 0 the retry ran before the abort.
+      const random = vi.spyOn(Math, 'random').mockReturnValue(0.5);
+      onTestFinished(() => random.mockRestore());
       const controller = new AbortController();
       const fn = vi.fn().mockRejectedValue(new OllamaServerError('Busy', { status: 503 }));
       const retryPromise = withRetry(
