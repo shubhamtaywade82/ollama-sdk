@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.31.0](https://github.com/shubhamtaywade82/ollama-sdk/compare/v1.30.2...v1.31.0) (2026-12-20)
+
+
+### Features
+
+* **endpoint-policy:** opt-in endpoint policy fetch and ignoreEnvironment (TK-11) ([#192](https://github.com/shubhamtaywade82/ollama-sdk/issues/192)) ([e250100](https://github.com/shubhamtaywade82/ollama-sdk/commit/e250100d33d5b415c536299ff76d894a4b63b385))
+
 ## [1.30.2](https://github.com/shubhamtaywade82/ollama-sdk/compare/v1.30.1...v1.30.2) (2026-12-18)
 
 
