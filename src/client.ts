@@ -216,9 +216,10 @@ export class OllamaClient {
   private static readonly PROBE_TIMEOUT_MS = 5000;
 
   constructor(config: OllamaClientConfig = {}) {
-    this.cloudApiKey = resolveApiKey(config.apiKey);
-    const defaultBaseUrl = resolveBaseUrl(config.baseUrl);
-    const resolvedApiKey = resolveEndpointApiKey(config.apiKey, defaultBaseUrl);
+    const environment = { ignoreEnvironment: config.ignoreEnvironment };
+    this.cloudApiKey = resolveApiKey(config.apiKey, environment);
+    const defaultBaseUrl = resolveBaseUrl(config.baseUrl, environment);
+    const resolvedApiKey = resolveEndpointApiKey(config.apiKey, defaultBaseUrl, environment);
     const credentialEndpoints = resolveCredentialEndpoints(config);
     const endpoints =
       config.endpoints ??
