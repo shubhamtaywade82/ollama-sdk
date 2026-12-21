@@ -1,14 +1,22 @@
 <!--
-Pinned from https://docs.ollama.com/api/anthropic-compatibility.md on 2026-12-07 (source SHA: f2e251d6a07bf34b804a841745e73fb7ccb7d4aa).
+Pinned from https://docs.ollama.com/api/anthropic-compatibility.md on 2026-12-21 (source SHA: ad3e6bc06bc36551fd78a0c7288239bd490ab2b9).
 Offline fallback for scripts/verify-contract-parity.ts. Fetched as markdown so the
 `[x]` / `[ ]` checkbox state (supported vs explicitly unsupported) is preserved.
 The source SHA is the last upstream commit touching ollama/ollama docs/api/anthropic-compatibility.mdx;
 the rendered twin differs from that source in site plumbing only (it prefixes the
 site's llms.txt index preamble, unwraps Mintlify CodeGroup components, and appends
 `.md` to internal doc links) — all parse-neutral for parity verification and
-endpoint discovery. Refreshed to upstream f2e251d (docs: describe Messages API key fallback).
+endpoint discovery. Refreshed to upstream ad3e6bc (docs: document anthropic messages in openapi (#20391)).
 Inline base64 image payloads are elided.
 -->
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.ollama.com/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.ollama.com/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -331,7 +339,9 @@ See the [Claude Code guide](https://docs.ollama.com/integrations/claude-code.md)
 * [x] `ping`
 * [x] `error`
 
-Use `/api/show` to discover a model's supported thinking values and default. `thinking.type: "enabled"` and `"disabled"` act as explicit on/off controls. Models that cannot disable thinking use their lowest supported level for `"disabled"`. When a model uses its metadata to resolve named levels, supported `output_config.effort` names are applied exactly and unsupported names resolve to the model default. Models without metadata keep the existing compatibility behavior, which trims and lowercases effort names and maps `"xhigh"` to `"high"`.
+Errors before streaming begins return an HTTP error. The local server can send an `error` event after streaming begins.
+
+Use `/api/show` to discover a model's supported thinking values and default. `thinking.type: "enabled"` and `"disabled"` act as explicit on/off controls. Models that cannot disable thinking use their lowest supported level for `"disabled"`. With `enabled`, the local server honors `output_config.effort` if the model supports that effort and it keeps thinking on. With `disabled`, the local server applies the model's disabled thinking behavior regardless of `output_config.effort`. When a model uses its metadata to resolve named levels, supported `output_config.effort` names are applied exactly and unsupported names resolve to the model default. Models without metadata keep the existing compatibility behavior, which trims and lowercases effort names and maps `"xhigh"` to `"high"`.
 
 ## Models
 
@@ -395,7 +405,6 @@ The following Anthropic API features are not currently supported:
 | Batches API | `/v1/messages/batches` for async batch processing |
 | Citations | `citations` content blocks |
 | PDF support | `document` content blocks with PDF files |
-| Server-sent errors | `error` events during streaming (errors return HTTP status) |
 
 ### Partial support
 
