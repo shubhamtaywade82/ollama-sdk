@@ -284,6 +284,6 @@
     "zod": "^4.6.6"
   },
   "dependencies": {
-    "@agentic-sdlc-kit/contracts": "^2.9.1"
+    "@agentic-sdlc-kit/contracts": "^2.10.1"
   }
 }
