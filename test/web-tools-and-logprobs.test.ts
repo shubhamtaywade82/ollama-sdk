@@ -43,6 +43,15 @@ describe('webSearch / webFetch target Ollama Cloud correctly', () => {
     expect(body.count).toBeUndefined();
   });
 
+  it('webSearch returns an empty results list when the server sends null for no matches', async () => {
+    const fetchMock = jsonFetchMock({ results: null });
+    const client = new OllamaClient({ apiKey: 'k', fetch: fetchMock as never });
+
+    const res = await client.webSearch({ query: 'no such thing' });
+
+    expect(res.results).toEqual([]);
+  });
+
   it('webFetch posts to https://ollama.com/api/web_fetch regardless of the configured local baseUrl', async () => {
     const fetchMock = jsonFetchMock({ title: 'Example', content: 'hello', links: ['https://x'] });
     const client = new OllamaClient({
@@ -58,6 +67,24 @@ describe('webSearch / webFetch target Ollama Cloud correctly', () => {
     expect(JSON.parse(init.body).url).toBe('https://example.com');
     expect(res.content).toBe('hello');
     expect(res.links).toEqual(['https://x']);
+  });
+
+  it('webFetch returns an empty links list when the server sends null for no links', async () => {
+    const fetchMock = jsonFetchMock({ title: 'Example', content: 'hello', links: null });
+    const client = new OllamaClient({ apiKey: 'k', fetch: fetchMock as never });
+
+    const res = await client.webFetch({ url: 'https://example.com' });
+
+    expect(res.links).toEqual([]);
+  });
+
+  it('webFetch returns an empty links list when the server omits links', async () => {
+    const fetchMock = jsonFetchMock({ title: 'Example', content: 'hello' });
+    const client = new OllamaClient({ apiKey: 'k', fetch: fetchMock as never });
+
+    const res = await client.webFetch({ url: 'https://example.com' });
+
+    expect(res.links).toEqual([]);
   });
 
   it('webSearch/webFetch never contact secondary/local endpoints configured for inference failover', async () => {
