@@ -1,14 +1,22 @@
 <!--
-Pinned from https://docs.ollama.com/api/openai-compatibility.md on 2026-11-14 (source SHA: 5632619189ab493c70bd3f9435214b8788cc1c80).
+Pinned from https://docs.ollama.com/api/openai-compatibility.md on 2026-12-21 (source SHA: b68933e5da8bdf53a73a2dce45ec1128b4f1ef07).
 Offline fallback for scripts/verify-contract-parity.ts. Fetched as markdown so the
 `[x]` / `[ ]` checkbox state (supported vs explicitly unsupported) is preserved.
 The source SHA is the last upstream commit touching ollama/ollama docs/api/openai-compatibility.mdx;
 the rendered twin differs from that source in site plumbing only (it prefixes the
 site's llms.txt index preamble, unwraps Mintlify CodeGroup components, and appends
 `.md` to internal doc links) — all parse-neutral for parity verification and
-endpoint discovery. Refreshed to upstream 5632619 (Map disabled thinking to the models lowest supported level (#19684)).
+endpoint discovery. Refreshed to upstream b68933e (docs: document openai generation endpoints in openapi (#20389)).
 Inline base64 image payloads are elided.
 -->
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.ollama.com/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.ollama.com/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -47,7 +55,7 @@ response = client.responses.create(
 print(response.output_text)
 ```
 
-Choose a [cloud model](https://ollama.com/search?c=cloud). The cloud API does not support stateful Responses, built-in web search through `/v1/responses`, or custom/freeform tool-call replay.
+Choose a [cloud model](https://ollama.com/search?c=cloud). When web search is available to your account, include `{"type":"web_search"}` in `tools` to use built-in web search with `/v1/responses`. The cloud API does not support stateful Responses or custom/freeform tool-call replay.
 
 ## Local server usage
 
@@ -242,6 +250,7 @@ curl -X POST http://localhost:11434/v1/chat/completions \
 * [x] `temperature`
 * [x] `top_p`
 * [x] `max_tokens`
+* [x] `max_completion_tokens` (a positive value takes precedence over `max_tokens` and both limit total generated tokens, including reasoning tokens)
 * [x] `tools`
 * [x] `reasoning_effort` (model-defined names and compatibility aliases)
 * [x] `reasoning`

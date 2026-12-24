@@ -1119,20 +1119,23 @@ export class OllamaClient {
       req,
     );
     // `snippet` is a deprecated mirror of `content`, kept for backward compatibility —
-    // see the `@deprecated` note on `WebSearchResult.snippet`.
-    return { results: res.results.map((r) => ({ ...r, snippet: r.content })) };
+    // see the `@deprecated` note on `WebSearchResult.snippet`. Upstream sends null, not [],
+    // when a search matches nothing; the declared return type is always an array.
+    return { results: (res.results ?? []).map((r) => ({ ...r, snippet: r.content })) };
   }
   /**
    * Ollama's hosted web fetch tool (`POST https://ollama.com/api/web_fetch`) — see
    * {@link OllamaClient.webSearch} for the cloud-endpoint/auth/timeout/retry behavior,
    * which applies identically here.
    */
-  webFetch(req: WebFetchRequestOptions): Promise<WebFetchResponse> {
-    return this.executeCloudRequest(
+  async webFetch(req: WebFetchRequestOptions): Promise<WebFetchResponse> {
+    const res = await this.executeCloudRequest(
       (http, signal) =>
         http.request<WebFetchResponse>({ path: '/api/web_fetch', body: req, signal }),
       req,
     );
+    // The contract allows null links, but the declared type never carries null.
+    return { ...res, links: res.links ?? [] };
   }
   /**
    * Ollama Cloud usage statistics (`GET https://ollama.com/api/usage`) — request counts,

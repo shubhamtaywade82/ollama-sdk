@@ -1059,8 +1059,8 @@
         "properties": {
           "url": {
             "type": "string",
-            "format": "uri",
-            "description": "The URL to fetch"
+            "minLength": 1,
+            "description": "The web URL or domain to fetch."
           }
         }
       },
@@ -1082,14 +1082,14 @@
         "properties": {
           "query": {
             "type": "string",
-            "description": "Search query string"
+            "minLength": 1,
+            "description": "Non-blank search query."
           },
           "max_results": {
             "type": "integer",
-            "minimum": 1,
-            "maximum": 10,
-            "default": 5,
-            "description": "Maximum number of results to return"
+            "minimum": 0,
+            "default": 3,
+            "description": "Maximum number of results to return. Zero uses the default. Values above 10 are capped at 10."
           }
         }
       },

@@ -32,7 +32,7 @@ export interface WebToolsOptions {
    * the serialized JSON), so the output always stays valid JSON.
    */
   readonly maxOutputChars?: number | undefined;
-  /** `max_results` sent when the model omits it. Server default is 5, max 10. */
+  /** `max_results` sent when the model omits it. Server default is 3, max 10. */
   readonly defaultMaxResults?: number | undefined;
   /** Maximum number of page links `web_fetch` returns to the model. Default 25. */
   readonly maxLinks?: number | undefined;
@@ -55,7 +55,7 @@ const webSearchSchema = z.object({
     .min(1)
     .max(10)
     .optional()
-    .describe('Maximum results to return (default 5, max 10)'),
+    .describe('Maximum results to return (default 3, max 10)'),
 });
 
 const webFetchSchema = z.object({
@@ -80,8 +80,12 @@ function truncate(text: string, maxChars: number): string {
 }
 
 /** Serialize a web search response within `maxChars`, trimming each snippet evenly. */
-export function formatWebSearchResult(res: WebSearchResponse, maxChars: number): string {
-  const results = res.results.map(({ title, url, content }) => ({ title, url, content }));
+export function formatWebSearchResult(
+  res: { readonly results: WebSearchResponse['results'] | null },
+  maxChars: number,
+): string {
+  // The generated contract sends null, not [], when a search matches nothing.
+  const results = (res.results ?? []).map(({ title, url, content }) => ({ title, url, content }));
   const full = JSON.stringify({ results });
   if (full.length <= maxChars || results.length === 0) return truncate(full, maxChars);
 
@@ -128,7 +132,7 @@ export function createWebSearchTool(
   const defaultMaxResults =
     options.defaultMaxResults === undefined
       ? undefined
-      : Math.min(positiveInt(options.defaultMaxResults, 5, 'defaultMaxResults'), 10);
+      : Math.min(positiveInt(options.defaultMaxResults, 3, 'defaultMaxResults'), 10);
   return defineTool({
     name: WEB_SEARCH_TOOL_NAME,
     description:

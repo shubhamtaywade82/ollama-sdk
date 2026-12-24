@@ -6,9 +6,9 @@
 
 export interface WebSearchResult {
   /** Page title of the result */
-  readonly title?: string | undefined;
+  readonly title: string;
   /** Resolved URL for the result */
-  readonly url?: string | undefined;
+  readonly url: string;
   /** Extracted text content snippet */
-  readonly content?: string | undefined;
+  readonly content: string;
 }
