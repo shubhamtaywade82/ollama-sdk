@@ -19,6 +19,11 @@ updates:
       prefix: 'chore(deps)'
     labels:
       - dependencies
+    ignore:
+      # Every typescript-eslint release so far accepts typescript <6.1.0 only, so 7.x
+      # fails npm ci (#204, 2026-12-24). Drop this when typescript-eslint supports 7.
+      - dependency-name: typescript
+        versions: ['>=7']
 
   - package-ecosystem: npm
     directory: /docs-site
