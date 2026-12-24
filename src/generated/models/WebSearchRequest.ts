@@ -5,8 +5,8 @@
  */
 
 export interface WebSearchRequest {
-  /** Search query string */
+  /** Non-blank search query. */
   readonly query: string;
-  /** Maximum number of results to return */
+  /** Maximum number of results to return. Zero uses the default. Values above 10 are capped at 10. */
   readonly max_results?: number | undefined;
 }

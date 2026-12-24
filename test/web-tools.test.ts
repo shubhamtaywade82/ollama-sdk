@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Agent } from '../src/agent/agent.js';
 import { OllamaClient } from '../src/client.js';
@@ -52,6 +54,22 @@ describe('createWebTools', () => {
     expect(fetchParams.required).toEqual(['url']);
   });
 
+  it('advertises the server default for max_results read from the generated MCP schema', () => {
+    const [search] = createWebTools(fakeClient());
+    const generated = JSON.parse(
+      readFileSync(resolve(import.meta.dirname, '../src/generated/mcp/tools.json'), 'utf8'),
+    ) as {
+      tools: {
+        _operationId: string;
+        inputSchema: { properties: { max_results: { default: number } } };
+      }[];
+    };
+    const serverDefault = generated.tools.find((t) => t._operationId === 'webSearch')?.inputSchema
+      .properties.max_results.default;
+    const maxResults = search.definition.function.parameters.properties.max_results;
+    expect(maxResults?.description).toContain(`default ${String(serverDefault)}`);
+  });
+
   it('executes web_search with the model-supplied arguments and forwards the abort signal', async () => {
     const client = fakeClient();
     const registry = new ToolRegistry(createWebTools(client));
@@ -84,7 +102,7 @@ describe('createWebTools', () => {
     expect(client.webSearch.mock.calls[1]?.[0]).toMatchObject({ query: 'b', max_results: 2 });
   });
 
-  it('omits max_results entirely when neither the model nor the options set it (server default 5)', async () => {
+  it('omits max_results entirely when neither the model nor the options set it (server default 3)', async () => {
     const client = fakeClient();
     await createWebSearchTool(client).execute({ query: 'a' }, {});
     expect(client.webSearch.mock.calls[0]?.[0]).not.toHaveProperty('max_results');
@@ -145,6 +163,12 @@ describe('web tool output bounding', () => {
     const parsed = JSON.parse(out) as { results: { title: string; content: string }[] };
     expect(parsed.results).toHaveLength(5);
     expect(parsed.results.every((r) => r.content.endsWith('…[truncated]'))).toBe(true);
+  });
+
+  it('treats null web_search results as no matches, the same output as an empty list', () => {
+    expect(formatWebSearchResult({ results: null }, 2_000)).toBe(
+      formatWebSearchResult({ results: [] }, 2_000),
+    );
   });
 
   it('strips the deprecated snippet mirror from the model-visible output', () => {

@@ -4,6 +4,10 @@
  * See ADR 0013 and ADR 0014 for the contract-first architecture.
  */
 
+export type { AnthropicMessageInputBlock } from './AnthropicMessageInputBlock.js';
+export type { AnthropicMessagesError } from './AnthropicMessagesError.js';
+export type { AnthropicMessagesRequest } from './AnthropicMessagesRequest.js';
+export type { AnthropicMessagesResponse } from './AnthropicMessagesResponse.js';
 export type { BalanceResponse } from './BalanceResponse.js';
 export type { ChatMessage } from './ChatMessage.js';
 export type { ChatRequest } from './ChatRequest.js';
@@ -25,6 +29,33 @@ export type { ListResponse } from './ListResponse.js';
 export type { Logprob } from './Logprob.js';
 export type { ModelOptions } from './ModelOptions.js';
 export type { ModelSummary } from './ModelSummary.js';
+export type { OpenAIAudioErrorResponse } from './OpenAIAudioErrorResponse.js';
+export type { OpenAIAudioTextRequest } from './OpenAIAudioTextRequest.js';
+export type { OpenAIAudioTextResponse } from './OpenAIAudioTextResponse.js';
+export type { OpenAIAudioTranslationRequest } from './OpenAIAudioTranslationRequest.js';
+export type { OpenAIAudioVerboseTextResponse } from './OpenAIAudioVerboseTextResponse.js';
+export type { OpenAIChatCompletionRequest } from './OpenAIChatCompletionRequest.js';
+export type { OpenAIChatCompletionResponse } from './OpenAIChatCompletionResponse.js';
+export type { OpenAIChatContentPart } from './OpenAIChatContentPart.js';
+export type { OpenAIChatToolCall } from './OpenAIChatToolCall.js';
+export type { OpenAIEmbeddingList } from './OpenAIEmbeddingList.js';
+export type { OpenAIEmbeddingRequest } from './OpenAIEmbeddingRequest.js';
+export type { OpenAIGenerationError } from './OpenAIGenerationError.js';
+export type { OpenAIGenerationFunction } from './OpenAIGenerationFunction.js';
+export type { OpenAIGenerationHTTPError } from './OpenAIGenerationHTTPError.js';
+export type { OpenAIGenerationOptions } from './OpenAIGenerationOptions.js';
+export type { OpenAIGenerationUsage } from './OpenAIGenerationUsage.js';
+export type { OpenAIModel } from './OpenAIModel.js';
+export type { OpenAIModelEndpointError } from './OpenAIModelEndpointError.js';
+export type { OpenAIModelList } from './OpenAIModelList.js';
+export type { OpenAIResponsesFunctionCall } from './OpenAIResponsesFunctionCall.js';
+export type { OpenAIResponsesFunctionCallOutput } from './OpenAIResponsesFunctionCallOutput.js';
+export type { OpenAIResponsesInputMessage } from './OpenAIResponsesInputMessage.js';
+export type { OpenAIResponsesRequest } from './OpenAIResponsesRequest.js';
+export type { OpenAIResponsesResponse } from './OpenAIResponsesResponse.js';
+export type { OpenAISpeechRequest } from './OpenAISpeechRequest.js';
+export type { OpenAITextCompletionRequest } from './OpenAITextCompletionRequest.js';
+export type { OpenAITextCompletionResponse } from './OpenAITextCompletionResponse.js';
 export type { Ps } from './Ps.js';
 export type { PsResponse } from './PsResponse.js';
 export type { PullRequest } from './PullRequest.js';

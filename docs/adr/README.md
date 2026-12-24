@@ -52,6 +52,7 @@ Format: one Markdown file per decision, numbered sequentially, following
 | [0041](./0041-vision-resolution-trust-boundaries.md)                             | Vision Resolution Trust Boundaries: Byte Caps, Timeouts, Redirect Re-Validation, SSRF Guard |
 | [0042](./0042-release-preflight-and-generated-changelog.md)                     | Release Preflight (`release:check`), Shared Tarball Verification, Generated Changelog |
 | [0043](./0043-opencode-go-first-class-client.md)                                 | OpenCode Go as a First-Class Provider Client — Sessions, Catalog, Usage Windows, Billing, Allowance Guard |
+| [0044](./0044-upstream-repin-2026-12-21-web-search-null-results.md)              | Upstream Re-Pin 2026-12-21: Web Search Null Results, Default 3, Release Class                             |
 
 ADRs 0013-0021 form a connected series documenting the contract-first hybrid
 architecture: a single canonical IR (`contracts/ir/ollama.ir.json`) drives
