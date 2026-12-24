@@ -2,7 +2,7 @@
   "contractVersion": 1,
   "sourceVersion": "0.1.0",
   "observedOllamaVersion": "0.1.0",
-  "sourceHash": "17bf6b2c14457093",
+  "sourceHash": "37eb4beed03a9f78",
   "operations": [
     {
       "id": "balance",
