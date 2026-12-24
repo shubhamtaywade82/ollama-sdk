@@ -1,11 +1,13 @@
 # PRs are squash-merged, so the PR title becomes the commit subject that
 # release-please reads to pick the next version (ADR 0040). Reject titles
 # that are not Conventional Commits.
+# pull_request, not pull_request_target: GitHub now refuses pull_request_target on
+# public repositories by default, and reading the title needs no write token.
 
 name: PR Title
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, synchronize, reopened]
 
 permissions:
