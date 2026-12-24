@@ -1,0 +1,30 @@
+# ADR 0044: Upstream Re-Pin 2026-12-21 — Web Search Null Results, Default 3, Release Class
+
+**Status**: Accepted
+**Date**: 2026-12-24
+
+## Context
+
+The upstream watch (ADR 0039) re-pinned `contracts/sources/ollama.openapi.yaml` from `bc494be` to `a5b5063` on 2026-12-21. The re-pin documents twelve operations that were missing from the curated source, and it changes several request and response schemas. Three points needed a decision beyond the automated pin:
+
+- The generated `WebSearchResponse` now types `results` as nullable, with null meaning no matches. `OllamaClient.webSearch` and `formatWebSearchResult` both read `results` without a guard, so a null response threw a `TypeError` inside the `web_search` tool.
+- Upstream moved the `max_results` default from 5 to 3 and no longer declares a maximum. Values above 10 are capped server-side.
+- A re-pin that changes the generated surface needs a release class.
+
+## Decisions
+
+1. **Null search results mean no matches.** `OllamaClient.webSearch` normalizes `results: null` to `[]`, so the hand-written `WebSearchResponse` in `src/types.ts` stays true at the SDK boundary and the `web_search` tool never sees null. `OllamaClient.webFetch` does the same for `links: null`, and for an omitted `links`. `formatWebSearchResult` also accepts `results: null` and returns the same output as an empty list, for `WebToolsClient` implementations that pass the wire shape through. Its parameter type is widened to show that. The scope is the SDK boundary and `createWebTools`. The MCP bridge (`createGeneratedOllamaTools` in `src/mcp/generated-bridge.ts`) returns the wire response unchanged, so MCP clients still receive `results: null` and `links: null`. Normalizing in the bridge would be a separate change.
+2. **The model-facing default is 3.** The tool description, the `defaultMaxResults` doc and the request-options doc say 3. The local tool schema keeps its `1..10` bounds, because it validates model input before the request is sent, and the registry test rejects 11. Mirroring the contract's `minimum: 0` and absent maximum would widen that validation, so it is left for a separate decision. A test reads the default from `src/generated/mcp/tools.json`, so the next re-pin fails until the text follows.
+3. **Endpoint coverage.** Every endpoint discovered in the re-pin is declared in `contracts/overlays/`. `/v1/audio/speech`, `/v1/audio/transcriptions` and `/v1/audio/translations` are declared but excluded from the generated `OpenAIApi` class and the MCP tools, for the binary-transport reason in ADR 0038. The `ModelSummary.details.families` `[array, null]` deviation survives the re-pin, because upstream still declares `array`.
+4. **Changelog and version are release-please's.** `CHANGELOG.md` is generated (ADR 0042), and the release PR bumps `package.json` (ADR 0040). This change edits neither.
+5. **Release class: minor, as `feat(contract)`.** ADR 0040 §5 is the written rule for this PR type: a re-pin that changes `src/generated` is `feat(contract)`, a minor release. Neither precedent narrows an exported type. #170 shipped that way (CHANGELOG 1.30.0, Features, `contract` scope), and its one changed schema, `ChatStreamEvent`, only gained optional fields. The nearest precedent for tightened exported bounds is 1.18.0 (`ed9f86d`, a `feat:`). It set `SystemOneScoreQuestionSchema.criteria` from max 26 to max 10 and `SystemOneScoreAnswerSchema.score` from max 25 to max 9, changed no inferred type, and its CHANGELOG says "All additive, no breaking changes." ADR 0034 (1.19.0) is only an analogue, because its change was a runtime request cap.
+
+This PR changes the exported Zod surface on `./generated/models/schemas`. No export is removed, and consts for the newly declared operations are added. Five existing consts change in place. Three response consts change their inferred types: `WebSearchResultSchema` makes `title`, `url` and `content` required; `WebSearchResponseSchema` makes `results` required and nullable; `WebFetchResponseSchema` makes `title` and `content` required and `links` required and nullable. Two request consts change at runtime only: `WebSearchRequestSchema` (`query` gains a minimum length of 1, and `max_results` lowers its minimum from 1 to 0 and loses its maximum of 10) and `WebFetchRequestSchema` (`url` gains a minimum length of 1). The hand-written `WebSearchResponse` and `WebFetchResponse` in `src/types.ts` are unchanged, and `dist/generated-api.d.ts` names the generated web interfaces only in `$ref` strings.
+
+The class stays minor under the written rule. The owner decides whether narrowing the response schemas counts as breaking. The README and the contract-first guide import `ChatRequestSchema` from this subpath and use its inferred type, and the native-API page lists `ChatResponseSchema` among its imports, so the subpath is a documented import path. A consumer who types values with these inferred types and narrows `results` or `links` with `!== undefined` alone stops compiling, because `null` is now part of the type. If the owner counts that as breaking, the squash title becomes `feat(contract)!:` with a `BREAKING CHANGE:` footer that names the three response schemas. ADR 0040 makes that a major release.
+
+## Consequences
+
+- Through the SDK (`OllamaClient.webSearch`, `OllamaClient.webFetch` and `createWebTools`), web search returns the same output for "no matches" whether upstream sends `[]` or `null`. MCP clients still receive the wire shape.
+- MCP `ollama_webSearch` callers that omit `max_results` now get 3 results instead of 5, and the descriptor's minimum becomes 0 with no maximum. `ollama_webFetch.url` drops `format: uri` and now describes a URL or a domain. The SDK's Zod never checked a URI format, so its only runtime change there is the minimum length. The MCP operation list is unchanged.
+- Runtime request and response validation stays opt-in, so the Zod changes reach callers who enable validation, parse with the exported schemas, or read their inferred types.
