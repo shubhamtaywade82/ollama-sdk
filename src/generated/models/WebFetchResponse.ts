@@ -6,9 +6,9 @@
 
 export interface WebFetchResponse {
   /** Title of the fetched page */
-  readonly title?: string | undefined;
+  readonly title: string;
   /** Extracted page content */
-  readonly content?: string | undefined;
-  /** Links found on the page */
-  readonly links?: readonly string[] | undefined;
+  readonly content: string;
+  /** Links found on the page, or null when no links are available. */
+  readonly links: readonly string[] | null;
 }

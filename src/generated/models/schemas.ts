@@ -2,6 +2,10 @@
 // Source: contracts/ir/ollama.ir.json (canonical Ollama IR).
 // Pairs with ./<name>.ts (the TypeScript interface).
 
+export { AnthropicMessageInputBlockSchema } from './AnthropicMessageInputBlock.schema.js';
+export { AnthropicMessagesErrorSchema } from './AnthropicMessagesError.schema.js';
+export { AnthropicMessagesRequestSchema } from './AnthropicMessagesRequest.schema.js';
+export { AnthropicMessagesResponseSchema } from './AnthropicMessagesResponse.schema.js';
 export { BalanceResponseSchema } from './BalanceResponse.schema.js';
 export { ChatMessageSchema } from './ChatMessage.schema.js';
 export { ChatRequestSchema } from './ChatRequest.schema.js';
@@ -23,6 +27,33 @@ export { ListResponseSchema } from './ListResponse.schema.js';
 export { LogprobSchema } from './Logprob.schema.js';
 export { ModelOptionsSchema } from './ModelOptions.schema.js';
 export { ModelSummarySchema } from './ModelSummary.schema.js';
+export { OpenAIAudioErrorResponseSchema } from './OpenAIAudioErrorResponse.schema.js';
+export { OpenAIAudioTextRequestSchema } from './OpenAIAudioTextRequest.schema.js';
+export { OpenAIAudioTextResponseSchema } from './OpenAIAudioTextResponse.schema.js';
+export { OpenAIAudioTranslationRequestSchema } from './OpenAIAudioTranslationRequest.schema.js';
+export { OpenAIAudioVerboseTextResponseSchema } from './OpenAIAudioVerboseTextResponse.schema.js';
+export { OpenAIChatCompletionRequestSchema } from './OpenAIChatCompletionRequest.schema.js';
+export { OpenAIChatCompletionResponseSchema } from './OpenAIChatCompletionResponse.schema.js';
+export { OpenAIChatContentPartSchema } from './OpenAIChatContentPart.schema.js';
+export { OpenAIChatToolCallSchema } from './OpenAIChatToolCall.schema.js';
+export { OpenAIEmbeddingListSchema } from './OpenAIEmbeddingList.schema.js';
+export { OpenAIEmbeddingRequestSchema } from './OpenAIEmbeddingRequest.schema.js';
+export { OpenAIGenerationErrorSchema } from './OpenAIGenerationError.schema.js';
+export { OpenAIGenerationFunctionSchema } from './OpenAIGenerationFunction.schema.js';
+export { OpenAIGenerationHTTPErrorSchema } from './OpenAIGenerationHTTPError.schema.js';
+export { OpenAIGenerationOptionsSchema } from './OpenAIGenerationOptions.schema.js';
+export { OpenAIGenerationUsageSchema } from './OpenAIGenerationUsage.schema.js';
+export { OpenAIModelEndpointErrorSchema } from './OpenAIModelEndpointError.schema.js';
+export { OpenAIModelListSchema } from './OpenAIModelList.schema.js';
+export { OpenAIModelSchema } from './OpenAIModel.schema.js';
+export { OpenAIResponsesFunctionCallOutputSchema } from './OpenAIResponsesFunctionCallOutput.schema.js';
+export { OpenAIResponsesFunctionCallSchema } from './OpenAIResponsesFunctionCall.schema.js';
+export { OpenAIResponsesInputMessageSchema } from './OpenAIResponsesInputMessage.schema.js';
+export { OpenAIResponsesRequestSchema } from './OpenAIResponsesRequest.schema.js';
+export { OpenAIResponsesResponseSchema } from './OpenAIResponsesResponse.schema.js';
+export { OpenAISpeechRequestSchema } from './OpenAISpeechRequest.schema.js';
+export { OpenAITextCompletionRequestSchema } from './OpenAITextCompletionRequest.schema.js';
+export { OpenAITextCompletionResponseSchema } from './OpenAITextCompletionResponse.schema.js';
 export { PsResponseSchema } from './PsResponse.schema.js';
 export { PsSchema } from './Ps.schema.js';
 export { PullRequestSchema } from './PullRequest.schema.js';

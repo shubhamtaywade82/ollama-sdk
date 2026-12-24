@@ -7,6 +7,6 @@
 import type { WebSearchResult } from './index.js';
 
 export interface WebSearchResponse {
-  /** Array of matching search results */
-  readonly results?: readonly WebSearchResult[] | undefined;
+  /** Matching search results, or null when there are no matches. */
+  readonly results: readonly WebSearchResult[] | null;
 }

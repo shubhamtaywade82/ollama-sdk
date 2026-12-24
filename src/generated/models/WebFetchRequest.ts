@@ -5,6 +5,6 @@
  */
 
 export interface WebFetchRequest {
-  /** The URL to fetch */
+  /** The web URL or domain to fetch. */
   readonly url: string;
 }

@@ -475,7 +475,7 @@ export interface PsResponse {
  */
 export interface WebSearchRequestOptions extends RequestCancellationOptions {
   readonly query: string;
-  /** Max results to return (server default 5, max 10). */
+  /** Max results to return (server default 3, max 10). */
   readonly max_results?: number | undefined;
   /**
    * @deprecated Not a field the Ollama web search API recognizes (`max_results` is).

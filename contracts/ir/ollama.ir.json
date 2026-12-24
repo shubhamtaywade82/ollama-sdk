@@ -2,7 +2,7 @@
   "contractVersion": 1,
   "sourceVersion": "0.1.0",
   "observedOllamaVersion": "0.1.0",
-  "sourceHash": "788065cb5e2e3304",
+  "sourceHash": "37eb4beed03a9f78",
   "operations": [
     {
       "id": "balance",
@@ -1537,6 +1537,429 @@
   ],
   "schemas": [
     {
+      "name": "AnthropicMessageInputBlock",
+      "source": {
+        "openapi": "#/components/schemas/AnthropicMessageInputBlock"
+      },
+      "definition": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Input block type such as text, image, tool_use, tool_result, or thinking"
+          },
+          "text": {
+            "type": "string",
+            "description": "Text of a text content block."
+          },
+          "source": {
+            "type": "object",
+            "description": "Base64 image source for vision-capable models",
+            "required": [
+              "type",
+              "media_type",
+              "data"
+            ],
+            "properties": {
+              "type": {
+                "const": "base64",
+                "description": "Encoding of the image data. Use base64."
+              },
+              "media_type": {
+                "type": "string",
+                "description": "MIME type of the image, such as image/png."
+              },
+              "data": {
+                "type": "string",
+                "description": "Image bytes encoded as base64.",
+                "contentEncoding": "base64"
+              }
+            }
+          },
+          "id": {
+            "type": "string",
+            "description": "Identifier of a tool call in an assistant message"
+          },
+          "name": {
+            "type": "string",
+            "description": "Function name for a tool_use block"
+          },
+          "input": {
+            "type": "object",
+            "description": "Arguments for a tool_use block"
+          },
+          "tool_use_id": {
+            "type": "string",
+            "description": "Identifier of the tool_use block that a tool_result answers"
+          },
+          "content": {
+            "description": "Text or content blocks for a tool_result",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            ]
+          },
+          "is_error": {
+            "type": "boolean",
+            "description": "Indicates that a tool result reports a failure."
+          },
+          "thinking": {
+            "type": "string",
+            "description": "Reasoning text from an earlier assistant message."
+          },
+          "signature": {
+            "type": "string",
+            "description": "Thinking signature supplied with an earlier assistant block, when available."
+          }
+        }
+      }
+    },
+    {
+      "name": "AnthropicMessagesError",
+      "source": {
+        "openapi": "#/components/schemas/AnthropicMessagesError"
+      },
+      "definition": {
+        "type": "object",
+        "required": [
+          "type",
+          "error"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "error",
+            "description": "Object type. The value is error."
+          },
+          "error": {
+            "type": "object",
+            "description": "Details of the failed Anthropic-compatible request.",
+            "required": [
+              "type",
+              "message"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "description": "Error category. Common values include invalid_request_error, authentication_error, permission_error, not_found_error, rate_limit_error, overloaded_error, and api_error.",
+                "examples": [
+                  "invalid_request_error",
+                  "authentication_error",
+                  "rate_limit_error"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "description": "Human-readable explanation of the error."
+              }
+            }
+          },
+          "request_id": {
+            "type": "string",
+            "description": "Request identifier, when issued."
+          }
+        }
+      }
+    },
+    {
+      "name": "AnthropicMessagesRequest",
+      "source": {
+        "openapi": "#/components/schemas/AnthropicMessagesRequest"
+      },
+      "definition": {
+        "type": "object",
+        "required": [
+          "model",
+          "max_tokens",
+          "messages"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "Model name"
+          },
+          "max_tokens": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Maximum number of tokens to generate. Must be at least 1."
+          },
+          "messages": {
+            "type": "array",
+            "description": "Conversation history in order.",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "role",
+                "content"
+              ],
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "description": "Role of the sender. Use user for a user turn or assistant for an earlier model turn.",
+                  "enum": [
+                    "user",
+                    "assistant"
+                  ]
+                },
+                "content": {
+                  "description": "Text or an array of content blocks for the message.",
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AnthropicMessageInputBlock"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "system": {
+            "description": "System prompt as text or as text blocks",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "text"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "text",
+                      "description": "Type of system content block. Use text."
+                    },
+                    "text": {
+                      "type": "string",
+                      "description": "Instructions in the system content block."
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "stream": {
+            "type": "boolean",
+            "default": false,
+            "description": "Stream the message as server-sent events"
+          },
+          "temperature": {
+            "type": "number",
+            "description": "Sampling temperature. Higher values make output more random."
+          },
+          "top_p": {
+            "type": "number",
+            "description": "Sample from tokens whose cumulative probability reaches this threshold."
+          },
+          "top_k": {
+            "type": "integer",
+            "description": "Restrict sampling to the specified number of most likely tokens."
+          },
+          "stop_sequences": {
+            "type": "array",
+            "description": "Strings that stop generation when matched.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tools": {
+            "type": "array",
+            "description": "Tools the model can use while generating the message.",
+            "items": {
+              "type": "object",
+              "required": [
+                "name"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "description": "Tool type. Omit it for a custom function."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Name the model uses to call the tool."
+                },
+                "description": {
+                  "type": "string",
+                  "description": "Tell the model what the tool does and when to use it."
+                },
+                "input_schema": {
+                  "type": "object",
+                  "description": "JSON Schema for the function's arguments"
+                },
+                "defer_loading": {
+                  "type": "boolean",
+                  "description": "Defer loading on clients and deployments that support client-side tool search"
+                }
+              }
+            }
+          },
+          "thinking": {
+            "type": "object",
+            "description": "Control extended thinking for supported models. With `enabled`, the local server honors `output_config.effort` if the model supports that effort and it keeps thinking on. With `disabled`, the local server applies the model's disabled thinking behavior regardless of `output_config.effort`.",
+            "properties": {
+              "type": {
+                "type": "string",
+                "description": "Use `adaptive` to follow `output_config.effort` or the model default. Use `enabled` or `disabled` to turn thinking on or off.",
+                "enum": [
+                  "enabled",
+                  "disabled",
+                  "adaptive"
+                ]
+              },
+              "budget_tokens": {
+                "type": "integer",
+                "description": "Accepted for compatibility. The local server does not enforce this budget."
+              }
+            }
+          },
+          "output_config": {
+            "type": "object",
+            "description": "Set the model's reasoning effort through `effort`.",
+            "properties": {
+              "effort": {
+                "type": "string",
+                "description": "Model-defined reasoning level. The local server can also recognize legacy effort names for models without level metadata."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "AnthropicMessagesResponse",
+      "source": {
+        "openapi": "#/components/schemas/AnthropicMessagesResponse"
+      },
+      "definition": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "role",
+          "model",
+          "content",
+          "usage"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for the message."
+          },
+          "type": {
+            "const": "message",
+            "description": "Object type. The value is message."
+          },
+          "role": {
+            "const": "assistant",
+            "description": "Role of the generated message. The value is assistant."
+          },
+          "model": {
+            "type": "string",
+            "description": "Name of the model that generated the message."
+          },
+          "content": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "Content blocks generated by the model, in order.",
+            "items": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "description": "Output block type such as text, tool_use, or thinking"
+                },
+                "text": {
+                  "type": "string",
+                  "description": "Assistant text in a text block."
+                },
+                "id": {
+                  "type": "string",
+                  "description": "Tool call identifier for a tool_use block."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Name of the requested tool."
+                },
+                "input": {
+                  "type": "object",
+                  "description": "Arguments to pass to the tool."
+                },
+                "thinking": {
+                  "type": "string",
+                  "description": "Reasoning text from a model that exposes its thinking."
+                },
+                "signature": {
+                  "type": "string",
+                  "description": "Thinking block signature, when returned."
+                }
+              }
+            }
+          },
+          "stop_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Reason generation stopped, for example end_turn, max_tokens, or tool_use"
+          },
+          "stop_sequence": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The matched stop sequence, when reported."
+          },
+          "usage": {
+            "type": "object",
+            "description": "Token counts for the message.",
+            "required": [
+              "input_tokens",
+              "output_tokens"
+            ],
+            "properties": {
+              "input_tokens": {
+                "type": "integer",
+                "description": "Number of input tokens reported for the request."
+              },
+              "output_tokens": {
+                "type": "integer",
+                "description": "Number of generated tokens."
+              },
+              "cache_read_input_tokens": {
+                "type": "integer",
+                "description": "Number of input tokens reused from cache, when reported."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "name": "BalanceResponse",
       "source": {
         "openapi": "#/components/schemas/BalanceResponse"
@@ -2608,6 +3031,1712 @@
       }
     },
     {
+      "name": "OpenAIAudioErrorResponse",
+      "source": {
+        "openapi": "#/components/schemas/OpenAIAudioErrorResponse"
+      },
+      "definition": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "description": "Details of the failed audio request.",
+            "required": [
+              "message",
+              "type",
+              "param",
+              "code"
+            ],
+            "properties": {
+              "message": {
+                "type": "string",
+                "description": "Human-readable explanation of the error."
+              },
+              "type": {
+                "type": "string",
+                "description": "Error category reported by the server."
+              },
+              "param": {
+                "type": "null",
+                "description": "Parameter associated with the error. Local audio errors return null."
+              },
+              "code": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Machine-readable error code, or null when the server does not assign one."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "OpenAIAudioTextRequest",
+      "source": {
+        "openapi": "#/components/schemas/OpenAIAudioTextRequest"
+      },
+      "definition": {
+        "type": "object",
+        "required": [
+          "model",
+          "file"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "Model that supports audio input.",
+            "example": "gemma4:e2b"
+          },
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "audio/wav",
+            "description": "WAV recording at up to 384 kHz and two hours. The entire multipart upload is limited to 512 MiB."
+          },
+          "language": {
+            "type": "string",
+            "description": "Spoken language as a supported language tag or English language name. Omit it to let the model detect the language.",
+            "example": "fr"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Optional guidance for models without speech-specific instructions."
+          },
+          "response_format": {
+            "type": "string",
+            "description": "Use json for a text field in a JSON object, text for plain text, or verbose_json for text and segment metadata. Streaming uses server-sent events regardless of this setting.",
+            "enum": [
+              "json",
+              "text",
+              "verbose_json"
+            ],
+            "default": "json"
+          },
+          "temperature": {
+            "type": "number",
+            "description": "Sampling temperature for the transcription or translation. The default is 0.",
+            "default": 0
+          },
+          "stream": {
+            "type": "boolean",
+            "default": false,
+            "description": "Return server-sent events instead of the selected response format."
+          }
+        }
+      }
+    },
+    {
+      "name": "OpenAIAudioTextResponse",
+      "source": {
+        "openapi": "#/components/schemas/OpenAIAudioTextResponse"
+      },
+      "definition": {
+        "title": "JSON",
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Transcribed or translated text."
+          }
+        }
+      }
+    },
+    {
+      "name": "OpenAIAudioTranslationRequest",
+      "source": {
+        "openapi": "#/components/schemas/OpenAIAudioTranslationRequest"
+      },
+      "definition": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/OpenAIAudioTextRequest"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "to_language": {
+                "type": "string",
+                "default": "en",
+                "description": "Target language as a supported language tag or English language name. This is an Ollama extension.",
+                "example": "es"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "OpenAIAudioVerboseTextResponse",
+      "source": {
+        "openapi": "#/components/schemas/OpenAIAudioVerboseTextResponse"
+      },
+      "definition": {
+        "title": "Verbose JSON",
+        "type": "object",
+        "required": [
+          "task",
+          "duration",
+          "text",
+          "segments"
+        ],
+        "properties": {
+          "task": {
+            "type": "string",
+            "description": "Operation performed, transcribe or translate.",
+            "enum": [
+              "transcribe",
+              "translate"
+            ]
+          },
+          "language": {
+            "type": "string",
+            "description": "Lowercase English language name. For translations this is the target language. For transcriptions it appears when the request supplies a language."
+          },
+          "duration": {
+            "type": "number",
+            "description": "Audio duration in seconds."
+          },
+          "text": {
+            "type": "string",
+            "description": "Transcribed or translated text."
+          },
+          "segments": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "One segment per processed piece of audio that produced text. This is null when no text was produced.",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "start",
+                "end",
+                "text"
+              ],
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "description": "Zero-based segment index."
+                },
+                "start": {
+                  "type": "number",
+                  "description": "Start time in seconds."
+                },
+                "end": {
+                  "type": "number",
+                  "description": "End time in seconds."
+                },
+                "text": {
+                  "type": "string",
+                  "description": "Text generated for this segment of audio."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "OpenAIChatCompletionRequest",
+      "source": {
+        "openapi": "#/components/schemas/OpenAIChatCompletionRequest"
+      },
+      "definition": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/OpenAIGenerationOptions"
+          },
+          {
+            "type": "object",
+            "required": [
+              "model",
+              "messages"
+            ],
+            "properties": {
+              "model": {
+                "type": "string",
+                "description": "Name of the model to use for the chat completion."
+              },
+              "messages": {
+                "type": "array",
+                "description": "Conversation history in order, ending with the message to answer.",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "role"
+                  ],
+                  "properties": {
+                    "role": {
+                      "type": "string",
+                      "description": "Role of the sender. Common roles are system, user, assistant, and tool. Support for additional roles depends on the model.",
+                      "examples": [
+                        "system",
+                        "user",
+                        "assistant",
+                        "tool"
+                      ]
+                    },
+                    "content": {
+                      "description": "Text, multimodal parts, or null for a tool call",
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/OpenAIChatContentPart"
+                          }
+                        }
+                      ]
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "Optional name for the sender. For a tool result, this can identify the function that produced it."
+                    },
+                    "reasoning": {
+                      "type": "string",
+                      "description": "Reasoning text from an earlier assistant message, when available."
+                    },
+                    "tool_calls": {
+                      "type": "array",
+                      "description": "Tool calls emitted by an earlier assistant message.",
+                      "items": {
+                        "$ref": "#/components/schemas/OpenAIChatToolCall"
+                      }
+                    },
+                    "tool_call_id": {
+                      "type": "string",
+                      "description": "ID of the assistant tool call answered by this tool message."
+                    }
+                  }
+                }
+              },
+              "max_completion_tokens": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Maximum number of generated tokens, including reasoning. A positive value takes precedence over `max_tokens`. Otherwise the server uses `max_tokens` when supplied."
+              },
+              "response_format": {
+                "type": "object",
+                "description": "Request plain text, a JSON object, or output that conforms to a JSON schema.",
+                "required": [
+                  "type"
+                ],
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "description": "Output format. Use text for plain text, json_object for JSON, or json_schema to supply a schema.",
+                    "enum": [
+                      "text",
+                      "json_object",
+                      "json_schema"
+                    ]
+                  },
+                  "json_schema": {
+                    "type": "object",
+                    "description": "Schema configuration used when type is json_schema. The local server uses the schema field.",
+                    "properties": {
+                      "schema": {
+                        "type": "object",
+                        "description": "JSON Schema the generated output should conform to."
+                      }
+                    }
+                  }
+                }
+              },
+              "tools": {
+                "type": "array",
+                "description": "Functions the model can choose to call.",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "function"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "function",
+                      "description": "Type of tool definition. Use function for a client-defined function."
+                    },
+                    "function": {
+                      "$ref": "#/components/schemas/OpenAIGenerationFunction",
+                      "description": "Name, description, and argument schema for the function."
+                    }
+                  }
+                }
+              },
+              "reasoning_effort": {
+                "type": "string",
+                "description": "Reasoning effort for models that support it. Values are model-dependent. The reasoning object takes precedence whenever it is present."
+              },
+              "reasoning": {
+                "type": "object",
+                "description": "Reasoning settings for a model. This object takes precedence over reasoning_effort.",
+                "properties": {
+                  "effort": {
+                    "type": "string",
+                    "description": "Model-defined reasoning level or a supported compatibility alias. Omit this field to use the model's default."
+                  }
+                }
+              },
+              "logprobs": {
+                "type": "boolean",
+                "description": "Request token log probabilities where supported"
+              },
+              "top_logprobs": {
+                "type": "integer",
+                "description": "Number of alternative token log probabilities to return where supported"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "OpenAIChatCompletionResponse",
+      "source": {
+        "openapi": "#/components/schemas/OpenAIChatCompletionResponse"
+      },
+      "definition": {
+        "type": "object",
+        "required": [
+          "id",
+          "object",
+          "created",
+          "model",
+          "choices"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for the chat completion."
+          },
+          "object": {
+            "const": "chat.completion",
+            "description": "Object type. The value is chat.completion."
+          },
+          "created": {
+            "type": "integer",
+            "description": "Unix time in seconds"
+          },
+          "model": {
+            "type": "string",
+            "description": "Name of the model that generated the completion."
+          },
+          "system_fingerprint": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Backend fingerprint reported by the server, when available."
+          },
+          "choices": {
+            "type": "array",
+            "description": "Generated chat completions.",
+            "items": {
+              "type": "object",
+              "required": [
+                "index",
+                "message",
+                "finish_reason"
+              ],
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "description": "Zero-based position of the choice."
+                },
+                "message": {
+                  "type": "object",
+                  "description": "Assistant message with generated text, reasoning, or tool calls.",
+                  "required": [
+                    "role",
+                    "content"
+                  ],
+                  "properties": {
+                    "role": {
+                      "const": "assistant",
+                      "description": "Role of the generated message. The value is assistant."
+                    },
+                    "content": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Text generated by the model. Read tool_calls when the model requests a function."
+                    },
+                    "reasoning": {
+                      "type": "string",
+                      "description": "Reasoning text returned by a model that exposes its thinking."
+                    },
+                    "tool_calls": {
+                      "type": "array",
+                      "description": "Function calls requested by the model.",
+                      "items": {
+                        "$ref": "#/components/schemas/OpenAIChatToolCall"
+                      }
+                    }
+                  }
+                },
+                "finish_reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Why the choice ended. Common values are stop for normal completion, length for a token limit, and tool_calls for requested functions. The value can be null when no reason was reported."
+                },
+                "logprobs": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "description": "Log probabilities for generated tokens, when requested and available."
+                }
+              }
+            }
+          },
+          "usage": {
+            "$ref": "#/components/schemas/OpenAIGenerationUsage"
+          }
+        }
+      }
+    },
+    {
+      "name": "OpenAIChatContentPart",
+      "source": {
+        "openapi": "#/components/schemas/OpenAIChatContentPart"
+      },
+      "definition": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Use text or image_url for text and image inputs. Supported audio-input models can accept input_audio."
+          },
+          "text": {
+            "type": "string",
+            "description": "Text to send when the content part has type text."
+          },
+          "image_url": {
+            "description": "Base64 image data URL, optionally inside a url field",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "url"
+                ],
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "description": "Base64 image data URL. The local server accepts JPEG, PNG, and WebP data URLs and rejects remote HTTP or HTTPS URLs."
+                  }
+                }
+              }
+            ]
+          },
+          "input_audio": {
+            "type": "object",
+            "description": "Base64 audio input for a model that supports audio.",
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "type": "string",
+                "description": "Audio bytes encoded as base64.",
+                "contentEncoding": "base64"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "OpenAIChatToolCall",
+      "source": {
+        "openapi": "#/components/schemas/OpenAIChatToolCall"
+      },
+      "definition": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Tool call identifier. Use it as tool_call_id in a later tool message."
+          },
+          "index": {
+            "type": "integer",
+            "description": "Zero-based position of the call in the list of tool calls."
+          },
+          "type": {
+            "const": "function",
+            "description": "Type of tool call. The value is function."
+          },
+          "function": {
+            "type": "object",
+            "description": "Function name and JSON-encoded arguments.",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Name of the function the model wants to call."
+              },
+              "arguments": {
+                "type": "string",
+                "description": "JSON-encoded arguments"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "OpenAIEmbeddingList",
+      "source": {
+        "openapi": "#/components/schemas/OpenAIEmbeddingList"
+      },
+      "definition": {
+        "type": "object",
+        "required": [
+          "object",
+          "data",
+          "model",
+          "usage"
+        ],
+        "properties": {
+          "object": {
+            "type": "string",
+            "description": "Object type. The value is list.",
+            "const": "list"
+          },
+          "data": {
+            "type": "array",
+            "description": "Embedding result for each input, in input order.",
+            "items": {
+              "type": "object",
+              "required": [
+                "object",
+                "index",
+                "embedding"
+              ],
+              "properties": {
+                "object": {
+                  "type": "string",
+                  "description": "Object type. The value is embedding.",
+                  "const": "embedding"
+                },
+                "index": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Zero-based position of the input in the batch."
+                },
+                "embedding": {
+                  "description": "Vector as a JSON array of numbers or a base64 string of little-endian float32 values, according to encoding_format.",
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "format": "float"
+                      }
+                    },
+                    {
+                      "type": "string",
+                      "contentEncoding": "base64"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "model": {
+            "type": "string",
+            "description": "Name of the model that generated the embeddings."
+          },
+          "usage": {
+            "type": "object",
+            "description": "Input token counts for the embedding request.",
+            "required": [
+              "prompt_tokens",
+              "total_tokens"
+            ],
+            "properties": {
+              "prompt_tokens": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Number of input tokens processed."
+              },
+              "total_tokens": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Same as `prompt_tokens` for embeddings."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "OpenAIEmbeddingRequest",
+      "source": {
+        "openapi": "#/components/schemas/OpenAIEmbeddingRequest"
+      },
+      "definition": {
+        "type": "object",
+        "required": [
+          "model",
+          "input"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "Name of a local embedding model."
+          },
+          "input": {
+            "description": "Text or a non-empty batch of texts to embed. Pre-tokenized inputs are unsupported.",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "encoding_format": {
+            "type": "string",
+            "enum": [
+              "float",
+              "base64"
+            ],
+            "default": "float",
+            "description": "Return each vector as an array of numbers or a base64-encoded sequence of little-endian float32 values."
+          },
+          "dimensions": {
+            "type": "integer",
+            "description": "Set `dimensions` to a positive, model-supported vector length. Omit `dimensions` or set it to `0` to return the full vector."
+          }
+        }
+      }
+    },
+    {
+      "name": "OpenAIGenerationError",
+      "source": {
+        "openapi": "#/components/schemas/OpenAIGenerationError"
+      },
+      "definition": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "description": "Details of the failed OpenAI-compatible request.",
+            "required": [
+              "message"
+            ],
+            "properties": {
+              "message": {
+                "type": "string",
+                "description": "Human-readable explanation of the error."
+              },
+              "type": {
+                "type": "string",
+                "description": "Error category, when supplied by the server."
+              },
+              "code": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Machine-readable error code, or null when the server does not assign one."
+              },
+              "param": {
+                "description": "Request parameter or value associated with the error, when supplied."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "OpenAIGenerationFunction",
+      "source": {
+        "openapi": "#/components/schemas/OpenAIGenerationFunction"
+      },
+      "definition": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name the model uses to call the function."
+          },
+          "description": {
+            "type": "string",
+            "description": "Tell the model what the function does and when to use it."
+          },
+          "parameters": {
+            "type": "object",
+            "description": "JSON Schema for the function's arguments"
+          }
+        }
+      }
+    },
+    {
+      "name": "OpenAIGenerationHTTPError",
+      "source": {
+        "openapi": "#/components/schemas/OpenAIGenerationHTTPError"
+      },
+      "definition": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/OpenAIGenerationError"
+          },
+          {
+            "$ref": "#/components/schemas/ErrorResponse"
+          }
+        ]
+      }
+    },
+    {
+      "name": "OpenAIGenerationOptions",
+      "source": {
+        "openapi": "#/components/schemas/OpenAIGenerationOptions"
+      },
+      "definition": {
+        "type": "object",
+        "properties": {
+          "stream": {
+            "type": "boolean",
+            "description": "Return incremental results as server-sent events.",
+            "default": false
+          },
+          "stream_options": {
+            "type": "object",
+            "description": "Control what the server sends when streaming.",
+            "properties": {
+              "include_usage": {
+                "type": "boolean",
+                "default": false,
+                "description": "Include a final usage chunk when streaming"
+              }
+            }
+          },
+          "max_tokens": {
+            "type": "integer",
+            "description": "Maximum number of tokens to generate."
+          },
+          "seed": {
+            "type": "integer",
+            "description": "Seed for sampling locally. Reuse it with the same request and model settings for reproducible output."
+          },
+          "stop": {
+            "description": "A string or list of strings that stop generation when matched.",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "temperature": {
+            "type": "number",
+            "description": "Sampling temperature. Higher values make output more random."
+          },
+          "top_p": {
+            "type": "number",
+            "description": "Sample from tokens whose cumulative probability reaches this threshold."
+          },
+          "frequency_penalty": {
+            "type": "number",
+            "description": "Adjust how strongly the model avoids tokens it has already used, based on how often they occur."
+          },
+          "presence_penalty": {
+            "type": "number",
+            "description": "Adjust how strongly the model avoids tokens it has already used."
+          }
+        }
+      }
+    },
+    {
+      "name": "OpenAIGenerationUsage",
+      "source": {
+        "openapi": "#/components/schemas/OpenAIGenerationUsage"
+      },
+      "definition": {
+        "type": "object",
+        "required": [
+          "prompt_tokens",
+          "completion_tokens",
+          "total_tokens"
+        ],
+        "properties": {
+          "prompt_tokens": {
+            "type": "integer",
+            "description": "Number of input tokens in the prompt."
+          },
+          "completion_tokens": {
+            "type": "integer",
+            "description": "Number of tokens generated by the model."
+          },
+          "total_tokens": {
+            "type": "integer",
+            "description": "Sum of prompt and completion tokens."
+          },
+          "prompt_tokens_details": {
+            "type": "object",
+            "description": "Additional information about prompt token usage, when available.",
+            "properties": {
+              "cached_tokens": {
+                "type": "integer",
+                "description": "Number of prompt tokens reused from cache."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "OpenAIModel",
+      "source": {
+        "openapi": "#/components/schemas/OpenAIModel"
+      },
+      "definition": {
+        "type": "object",
+        "required": [
+          "id",
+          "object",
+          "created",
+          "owned_by"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Model identifier."
+          },
+          "object": {
+            "type": "string",
+            "description": "Object type. The value is model.",
+            "const": "model"
+          },
+          "created": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Time the model was last modified, in Unix seconds."
+          },
+          "owned_by": {
+            "type": "string",
+            "description": "For local models, the model namespace, which defaults to `library`."
+          }
+        }
+      }
+    },
+    {
+      "name": "OpenAIModelEndpointError",
+      "source": {
+        "openapi": "#/components/schemas/OpenAIModelEndpointError"
+      },
+      "definition": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "description": "Details of the failed OpenAI-compatible request.",
+            "required": [
+              "message",
+              "type"
+            ],
+            "properties": {
+              "message": {
+                "type": "string",
+                "description": "Human-readable explanation of the error."
+              },
+              "type": {
+                "type": "string",
+                "description": "Error category reported by the server."
+              },
+              "param": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Name of the associated request parameter, or null when none is identified."
+              },
+              "code": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Machine-readable error code, or null when the server does not assign one."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "OpenAIModelList",
+      "source": {
+        "openapi": "#/components/schemas/OpenAIModelList"
+      },
+      "definition": {
+        "type": "object",
+        "required": [
+          "object",
+          "data"
+        ],
+        "properties": {
+          "object": {
+            "type": "string",
+            "description": "Object type. The value is list.",
+            "const": "list"
+          },
+          "data": {
+            "type": "array",
+            "description": "Models available on the selected server.",
+            "items": {
+              "$ref": "#/components/schemas/OpenAIModel"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "OpenAIResponsesFunctionCall",
+      "source": {
+        "openapi": "#/components/schemas/OpenAIResponsesFunctionCall"
+      },
+      "definition": {
+        "title": "Function call",
+        "type": "object",
+        "required": [
+          "type",
+          "call_id",
+          "name",
+          "arguments"
+        ],
+        "properties": {
+          "type": {
+            "const": "function_call"
+          },
+          "id": {
+            "type": "string",
+            "description": "Item ID from the earlier response, when present."
+          },
+          "call_id": {
+            "type": "string",
+            "description": "Call ID from the earlier response. Use the same ID in the corresponding function output."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the function the model called."
+          },
+          "namespace": {
+            "type": "string",
+            "description": "Namespace from the earlier response, when present."
+          },
+          "arguments": {
+            "type": "string",
+            "description": "Function arguments as a JSON-encoded string.",
+            "examples": [
+              "{\"city\":\"Paris\"}"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "OpenAIResponsesFunctionCallOutput",
+      "source": {
+        "openapi": "#/components/schemas/OpenAIResponsesFunctionCallOutput"
+      },
+      "definition": {
+        "title": "Function output",
+        "type": "object",
+        "required": [
+          "type",
+          "output"
+        ],
+        "if": {
+          "not": {
+            "required": [
+              "call_id"
+            ],
+            "properties": {
+              "call_id": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "name"
+          ]
+        },
+        "properties": {
+          "type": {
+            "const": "function_call_output"
+          },
+          "id": {
+            "type": "string",
+            "description": "Optional ID for this output item."
+          },
+          "call_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Call ID of the function whose result this item returns. Use `name` for a standalone output."
+          },
+          "name": {
+            "type": "string",
+            "description": "Function name for a standalone output. Required when `call_id` is omitted or null."
+          },
+          "namespace": {
+            "type": "string",
+            "description": "Optional function namespace for a standalone output."
+          },
+          "output": {
+            "description": "Result from your function as a string or an array of content parts.",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Content part type, such as `input_text`."
+                    },
+                    "text": {
+                      "type": "string",
+                      "description": "Text for a text content part."
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "OpenAIResponsesInputMessage",
+      "source": {
+        "openapi": "#/components/schemas/OpenAIResponsesInputMessage"
+      },
+      "definition": {
+        "title": "Message",
+        "type": "object",
+        "required": [
+          "role"
+        ],
+        "properties": {
+          "type": {
+            "const": "message",
+            "description": "Omit `type` to send a message using `role` and `content`."
+          },
+          "role": {
+            "type": "string",
+            "description": "Sender role for the message."
+          },
+          "content": {
+            "description": "Message text or content parts such as `input_text` and `input_image`.",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "OpenAIResponsesRequest",
+      "source": {
+        "openapi": "#/components/schemas/OpenAIResponsesRequest"
+      },
+      "definition": {
+        "type": "object",
+        "required": [
+          "model"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "Name of the model to use for the response."
+          },
+          "input": {
+            "description": "Text prompt or ordered input items, including messages, function calls, and function results.",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OpenAIResponsesInputMessage"
+                    },
+                    {
+                      "$ref": "#/components/schemas/OpenAIResponsesFunctionCall"
+                    },
+                    {
+                      "$ref": "#/components/schemas/OpenAIResponsesFunctionCallOutput"
+                    },
+                    {
+                      "title": "Other input item",
+                      "type": "object",
+                      "required": [
+                        "type"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "description": "Another input item type supported by the selected server and model.",
+                          "not": {
+                            "enum": [
+                              "message",
+                              "function_call",
+                              "function_call_output"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "instructions": {
+            "type": "string",
+            "description": "Instructions inserted before the input as a system message."
+          },
+          "tools": {
+            "type": "array",
+            "description": "Tool definitions available to the model. Built-in web search is available on Ollama Cloud for accounts with access.",
+            "items": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "description": "Use `function` for a custom function or `web_search` for built-in search."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Name the model uses to call the function."
+                },
+                "description": {
+                  "type": "string",
+                  "description": "Tell the model what the tool does and when to use it."
+                },
+                "parameters": {
+                  "type": "object",
+                  "description": "JSON Schema for function arguments."
+                }
+              }
+            }
+          },
+          "stream": {
+            "type": "boolean",
+            "description": "Return incremental results as server-sent events.",
+            "default": false
+          },
+          "truncation": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "disabled"
+            ],
+            "default": "disabled",
+            "description": "Set to auto to let the local server truncate inputs that exceed the context window."
+          },
+          "max_output_tokens": {
+            "type": "integer",
+            "description": "Maximum number of tokens to generate."
+          },
+          "temperature": {
+            "type": "number",
+            "description": "Sampling temperature. Higher values make output more random."
+          },
+          "top_p": {
+            "type": "number",
+            "description": "Sample from tokens whose cumulative probability reaches this threshold."
+          },
+          "reasoning": {
+            "type": "object",
+            "description": "Reasoning settings for a model. An explicit Ollama think value takes precedence over reasoning.effort on the local server.",
+            "properties": {
+              "effort": {
+                "type": "string",
+                "description": "Model-defined reasoning level or a supported compatibility alias."
+              },
+              "summary": {
+                "type": "string",
+                "description": "Summary preference accepted and echoed for compatibility. On the local server, the model determines the reasoning content returned."
+              }
+            }
+          },
+          "think": {
+            "type": [
+              "boolean",
+              "string",
+              "null"
+            ],
+            "description": "Ollama thinking control for the local server"
+          },
+          "text": {
+            "type": "object",
+            "description": "Settings for the generated text.",
+            "properties": {
+              "format": {
+                "type": "object",
+                "description": "Format for the generated text, such as text or json_schema.",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "description": "Output format. Use json_schema to supply a JSON schema."
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Name of the JSON schema, echoed in the format metadata when present."
+                  },
+                  "schema": {
+                    "type": "object",
+                    "description": "JSON Schema the generated output should conform to."
+                  },
+                  "strict": {
+                    "type": "boolean",
+                    "description": "Compatibility metadata echoed by the local server. The supplied schema controls constrained generation."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "OpenAIResponsesResponse",
+      "source": {
+        "openapi": "#/components/schemas/OpenAIResponsesResponse"
+      },
+      "definition": {
+        "type": "object",
+        "required": [
+          "id",
+          "object",
+          "created_at",
+          "status",
+          "model",
+          "output"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for this response."
+          },
+          "object": {
+            "const": "response",
+            "description": "Object type. The value is response."
+          },
+          "created_at": {
+            "type": "integer",
+            "description": "Unix time in seconds"
+          },
+          "completed_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Unix time in seconds when the response completed, or null while unavailable."
+          },
+          "status": {
+            "type": "string",
+            "description": "State of the response. A final response can be completed, incomplete, or failed."
+          },
+          "model": {
+            "type": "string",
+            "description": "Name of the model that generated the response."
+          },
+          "output": {
+            "type": "array",
+            "description": "Ordered items produced by the model. Read content for a message, name, call_id, and arguments for a function_call, and summary for a reasoning item.",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "type"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Unique identifier of the output item within the response."
+                },
+                "type": {
+                  "type": "string",
+                  "description": "Item kind. A message contains assistant text, a function_call requests a tool, and a reasoning item supplies a summary when available. Supported tool types can emit additional items.",
+                  "examples": [
+                    "message",
+                    "function_call",
+                    "reasoning"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "description": "State of the item, when provided."
+                },
+                "role": {
+                  "type": "string",
+                  "description": "Sender role for a message item, usually assistant."
+                },
+                "content": {
+                  "type": "array",
+                  "description": "Content parts of an assistant message.",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "description": "Kind of message content, such as output_text."
+                      },
+                      "text": {
+                        "type": "string",
+                        "description": "Text generated for the content part."
+                      }
+                    }
+                  }
+                },
+                "call_id": {
+                  "type": "string",
+                  "description": "Identifier to include in the function_call_output item that returns the result of this call."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Name of the requested function."
+                },
+                "arguments": {
+                  "description": "JSON-encoded arguments for a function call or an object for a tool search",
+                  "type": [
+                    "string",
+                    "object"
+                  ]
+                },
+                "summary": {
+                  "type": "array",
+                  "description": "Summary parts returned for a reasoning item.",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "description": "Type of summary part, such as summary_text."
+                      },
+                      "text": {
+                        "type": "string",
+                        "description": "Reasoning summary text for this part."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Information about a failed response, or null when no error was reported.",
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Machine-readable error code."
+              },
+              "message": {
+                "type": "string",
+                "description": "Explanation of the failure."
+              }
+            }
+          },
+          "incomplete_details": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Explanation for an incomplete response, or null when no reason is supplied.",
+            "properties": {
+              "reason": {
+                "type": "string",
+                "description": "Reason code supplied by the server for an incomplete response."
+              }
+            }
+          },
+          "usage": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Token counts for the response, or null when usage is unavailable.",
+            "properties": {
+              "input_tokens": {
+                "type": "integer",
+                "description": "Number of input tokens."
+              },
+              "output_tokens": {
+                "type": "integer",
+                "description": "Number of generated tokens."
+              },
+              "total_tokens": {
+                "type": "integer",
+                "description": "Sum of input and output tokens."
+              },
+              "input_tokens_details": {
+                "type": "object",
+                "description": "Breakdown of input token usage.",
+                "properties": {
+                  "cached_tokens": {
+                    "type": "integer",
+                    "description": "Number of input tokens reused from cache."
+                  }
+                }
+              },
+              "output_tokens_details": {
+                "type": "object",
+                "description": "Breakdown of generated token usage.",
+                "properties": {
+                  "reasoning_tokens": {
+                    "type": "integer",
+                    "description": "Number of generated reasoning tokens reported by the server."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "OpenAISpeechRequest",
+      "source": {
+        "openapi": "#/components/schemas/OpenAISpeechRequest"
+      },
+      "definition": {
+        "type": "object",
+        "required": [
+          "model",
+          "input"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "Name of an installed model that supports speech generation."
+          },
+          "input": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "description": "Text to speak. Must contain at least one non-whitespace character."
+          },
+          "voice": {
+            "type": "string",
+            "description": "Voice name from `ollama show`. Omit it to use the model's default voice."
+          },
+          "response_format": {
+            "type": "string",
+            "enum": [
+              "wav",
+              "pcm"
+            ],
+            "default": "wav",
+            "description": "Use `pcm` for raw audio without a WAV header."
+          },
+          "speed": {
+            "type": "number",
+            "description": "Optional. Omit this field or set it to `1`. Other speeds return `400`.",
+            "const": 1,
+            "default": 1
+          },
+          "stream_format": {
+            "type": "string",
+            "description": "Optional. Omit this field or set it to `audio`. The `sse` format returns `400`.",
+            "const": "audio",
+            "default": "audio"
+          }
+        }
+      }
+    },
+    {
+      "name": "OpenAITextCompletionRequest",
+      "source": {
+        "openapi": "#/components/schemas/OpenAITextCompletionRequest"
+      },
+      "definition": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/OpenAIGenerationOptions"
+          },
+          {
+            "type": "object",
+            "required": [
+              "model",
+              "prompt"
+            ],
+            "properties": {
+              "model": {
+                "type": "string",
+                "description": "Name of the model to use for the text completion."
+              },
+              "prompt": {
+                "type": "string",
+                "description": "A single text prompt to complete. The local server requires a string and rejects arrays."
+              },
+              "suffix": {
+                "type": "string",
+                "description": "Text after the insertion point for supported fill-in-the-middle models"
+              },
+              "logprobs": {
+                "type": "integer",
+                "description": "Number of token log probabilities to return where supported"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "OpenAITextCompletionResponse",
+      "source": {
+        "openapi": "#/components/schemas/OpenAITextCompletionResponse"
+      },
+      "definition": {
+        "type": "object",
+        "required": [
+          "id",
+          "object",
+          "created",
+          "model",
+          "choices"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for the text completion."
+          },
+          "object": {
+            "const": "text_completion",
+            "description": "Object type. The value is text_completion."
+          },
+          "created": {
+            "type": "integer",
+            "description": "Unix time in seconds"
+          },
+          "model": {
+            "type": "string",
+            "description": "Name of the model that generated the completion."
+          },
+          "system_fingerprint": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Backend fingerprint reported by the server, when available."
+          },
+          "choices": {
+            "type": "array",
+            "description": "Generated text completions.",
+            "items": {
+              "type": "object",
+              "required": [
+                "index",
+                "text",
+                "finish_reason"
+              ],
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "description": "Zero-based position of the choice."
+                },
+                "text": {
+                  "type": "string",
+                  "description": "Text generated after the prompt."
+                },
+                "finish_reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Why the choice ended. Common values are stop for normal completion and length for a token limit. The value can be null when no reason was reported."
+                },
+                "logprobs": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "description": "Log probabilities for generated tokens, when requested and available."
+                }
+              }
+            }
+          },
+          "usage": {
+            "$ref": "#/components/schemas/OpenAIGenerationUsage"
+          }
+        }
+      }
+    },
+    {
       "name": "Ps",
       "source": {
         "openapi": "#/components/schemas/Ps"
@@ -3637,8 +5766,8 @@
         "properties": {
           "url": {
             "type": "string",
-            "format": "uri",
-            "description": "The URL to fetch"
+            "minLength": 1,
+            "description": "The web URL or domain to fetch."
           }
         }
       }
@@ -3650,6 +5779,11 @@
       },
       "definition": {
         "type": "object",
+        "required": [
+          "title",
+          "content",
+          "links"
+        ],
         "properties": {
           "title": {
             "type": "string",
@@ -3660,12 +5794,14 @@
             "description": "Extracted page content"
           },
           "links": {
-            "type": "array",
+            "type": [
+              "array",
+              "null"
+            ],
             "items": {
-              "type": "string",
-              "format": "uri"
+              "type": "string"
             },
-            "description": "Links found on the page"
+            "description": "Links found on the page, or null when no links are available."
           }
         }
       }
@@ -3683,14 +5819,14 @@
         "properties": {
           "query": {
             "type": "string",
-            "description": "Search query string"
+            "minLength": 1,
+            "description": "Non-blank search query."
           },
           "max_results": {
             "type": "integer",
-            "minimum": 1,
-            "maximum": 10,
-            "default": 5,
-            "description": "Maximum number of results to return"
+            "minimum": 0,
+            "default": 3,
+            "description": "Maximum number of results to return. Zero uses the default. Values above 10 are capped at 10."
           }
         }
       }
@@ -3702,13 +5838,19 @@
       },
       "definition": {
         "type": "object",
+        "required": [
+          "results"
+        ],
         "properties": {
           "results": {
-            "type": "array",
+            "type": [
+              "array",
+              "null"
+            ],
             "items": {
               "$ref": "#/components/schemas/WebSearchResult"
             },
-            "description": "Array of matching search results"
+            "description": "Matching search results, or null when there are no matches."
           }
         }
       }
@@ -3720,6 +5862,11 @@
       },
       "definition": {
         "type": "object",
+        "required": [
+          "title",
+          "url",
+          "content"
+        ],
         "properties": {
           "title": {
             "type": "string",
