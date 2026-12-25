@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.32.0](https://github.com/shubhamtaywade82/ollama-sdk/compare/v1.31.0...v1.32.0) (2026-12-25)
+
+
+### Features
+
+* **contract:** re-pin upstream docs to a5b5063 and treat null web results as empty ([#199](https://github.com/shubhamtaywade82/ollama-sdk/issues/199)) ([9957e2e](https://github.com/shubhamtaywade82/ollama-sdk/commit/9957e2eec644f49e2149c162068f800c6ffdd1c0))
+
+
+### Bug Fixes
+
+* **transport:** extract nested error.message from JSON error bodies ([#215](https://github.com/shubhamtaywade82/ollama-sdk/issues/215)) ([b8a63a8](https://github.com/shubhamtaywade82/ollama-sdk/commit/b8a63a8cbe7e7582bd1c11a1ffd669149a6b5222))
+
 ## [1.31.0](https://github.com/shubhamtaywade82/ollama-sdk/compare/v1.30.2...v1.31.0) (2026-12-20)
 
 
