@@ -215,6 +215,19 @@ await guard.assert(); // throws OpenCodeGoAllowanceExceededError when blocked
 guard.reset(); // drop the cached snapshot — the next check refetches
 ```
 
+> **Zero-cost models & exhausted windows:** `allowanceGuard` checks `GET /v1/usage` globally across your subscription windows — if the monthly window is `rate-limited` (100%), it will also block zero-cost models client-side. Leave `allowanceGuard: false` (or unset) when intentionally routing to free models, and discover them dynamically from `listModels()` instead of hardcoding model IDs:
+>
+> ```typescript
+> const catalog = await opencode.listModels();
+> const freeModels = (catalog.data ?? []).filter(
+>   (m) =>
+>     m.go?.monthly_usage === null ||
+>     (m.cost?.text?.input?.price === 0 && m.cost?.text?.output?.price === 0),
+> );
+> ```
+>
+> Check each model's `go.training` and `go.zdr` flags before sending sensitive prompts.
+
 Usage-fetch failures **fail open** — a warning through the configured `logger`, and the request proceeds; the server's own 429 remains the authority. The guard complements `QuotaManager` (see [Failover & Routing](./failover)): `QuotaManager` tracks locally-configured budgets for services that expose no quota API — OpenCode does expose one, so the guard reads it instead of guessing.
 
 ## Errors
