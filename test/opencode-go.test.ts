@@ -590,6 +590,53 @@ describe('OpenCode Go: error mapping (OC-004)', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it('extracts nested error.message from OpenCode Go 429 payloads instead of [object Object]', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      jsonResponse(
+        {
+          type: 'error',
+          error: {
+            type: 'GoUsageLimitError',
+            message: 'OpenCode Go usage limit reached (monthly)',
+          },
+        },
+        { status: 429, headers: { 'Retry-After': '3600' } },
+      ),
+    );
+    const client = new OpenCodeGoClient({
+      apiKey: 'oc_sk_limited',
+      fetch: fetchMock as never,
+      retries: 0,
+    });
+
+    const failure = client
+      .session({ id: 'ses_429_nested' })
+      .chat({ model: 'glm-5.3', messages: [] });
+    await expect(failure).rejects.toBeInstanceOf(OpenCodeGoUsageLimitError);
+    await failure.catch((error: OpenCodeGoUsageLimitError) => {
+      expect(error.message).toContain('OpenCode Go usage limit reached (monthly)');
+      expect(error.message).not.toContain('[object Object]');
+    });
+  });
+
+  it('serializes nested error objects without a string message instead of [object Object]', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(jsonResponse({ error: { code: 'limit_reached' } }, { status: 429 }));
+    const client = new OpenCodeGoClient({
+      apiKey: 'oc_sk_limited',
+      fetch: fetchMock as never,
+      retries: 0,
+    });
+
+    const failure = client.session({ id: 'ses_429_obj' }).chat({ model: 'glm-5.3', messages: [] });
+    await expect(failure).rejects.toBeInstanceOf(OpenCodeGoUsageLimitError);
+    await failure.catch((error: OpenCodeGoUsageLimitError) => {
+      expect(error.message).toContain('limit_reached');
+      expect(error.message).not.toContain('[object Object]');
+    });
+  });
+
   it('retries 503s a bounded number of times, then surfaces OllamaOverloadedError', async () => {
     const fetchMock = vi
       .fn()

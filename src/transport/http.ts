@@ -183,6 +183,21 @@ async function readErrorBody(response: Response): Promise<ErrorBody> {
   return { raw: '', parsed: '' };
 }
 
+/** Extracts a human-readable message from a non-2xx JSON error payload. */
+function extractErrorMessage(errorBody: unknown, status: number, statusText: string): string {
+  if (typeof errorBody !== 'object' || errorBody === null || !('error' in errorBody)) {
+    return `HTTP ${status} ${statusText}`;
+  }
+  const err = (errorBody as { error: unknown }).error;
+  if (typeof err === 'string') return err;
+  if (typeof err === 'object' && err !== null) {
+    const nested = (err as { message?: unknown }).message;
+    if (typeof nested === 'string' && nested.length > 0) return nested;
+    return JSON.stringify(err) ?? `HTTP ${status} ${statusText}`;
+  }
+  return err !== undefined && err !== null ? String(err) : `HTTP ${status} ${statusText}`;
+}
+
 /**
  * Bridges a caller-owned `AbortSignal` into a transport-owned `AbortController`,
  * so the transport can cancel its own fetch and stream.
@@ -461,10 +476,7 @@ export class HttpClient {
 
           if (!response.ok) {
             const { parsed: errorBody } = await readErrorBody(response);
-            const message =
-              typeof errorBody === 'object' && errorBody !== null && 'error' in errorBody
-                ? String((errorBody as { error: unknown }).error)
-                : `HTTP ${response.status} ${response.statusText}`;
+            const message = extractErrorMessage(errorBody, response.status, response.statusText);
 
             throw mapError(new Error(message), {
               request: { method, url },
