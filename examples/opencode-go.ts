@@ -23,12 +23,16 @@ import {
 
 async function main() {
   // `userAgent` should identify YOUR coding agent — OpenCode routes and
-  // monitors traffic by agent string. `allowanceGuard` fails fast (client-side)
-  // when a Go usage window is already exhausted.
+  // monitors traffic by agent string. Contributor models (`beam-contributor`,
+  // `iceman-contributor-free`) have cost=0/allowance=0 but `training=true` and
+  // `zdr=false` — do not send secrets or private data you cannot share.
+  // Enable `allowanceGuard: true` only for billed Go models; it checks
+  // `GET /v1/usage` globally and would block free models when monthly is 100%.
+  const model = process.env.OPENCODE_MODEL ?? 'beam-contributor';
   const opencode = new OpenCodeGoClient({
     ...(process.env.OPENCODE_API_KEY ? { apiKey: process.env.OPENCODE_API_KEY } : {}),
     userAgent: 'my-coding-agent/1.0.0',
-    allowanceGuard: true,
+    allowanceGuard: false,
   });
 
   // One session per conversation: every request carries the same
@@ -59,7 +63,7 @@ async function main() {
 
   // 3. One-shot chat with tool support — billing metadata rides on usage.
   const result = await session.chat({
-    model: 'glm-5.3',
+    model,
     messages: [{ role: 'user', content: 'Explain the architecture of this repository.' }],
   });
   console.log(`\n${result.content}`);
@@ -72,7 +76,7 @@ async function main() {
   // 4. Streaming chat — include_usage is defaulted on, so the final chunk
   //    carries usage + billing; finalResult assembles the full message.
   const stream = await session.chatStream({
-    model: 'glm-5.3',
+    model,
     messages: [{ role: 'user', content: 'Summarize it in one sentence.' }],
   });
   for await (const chunk of stream) {
@@ -83,12 +87,12 @@ async function main() {
 
   // 5. Distinct conversation — its own session id, its own stable routing.
   const other = opencode.session({ id: 'ses_example_other_task' });
-  await other.chat({ model: 'glm-5.3', messages: [{ role: 'user', content: 'List open TODOs.' }] });
+  await other.chat({ model, messages: [{ role: 'user', content: 'List open TODOs.' }] });
 
   // 6. Production posture: a 429 means a Go window is exhausted (do not
   //    retry); the guard turns it into a pre-flight error with reset times.
   try {
-    await session.chat({ model: 'glm-5.3', messages: [{ role: 'user', content: 'One more.' }] });
+    await session.chat({ model, messages: [{ role: 'user', content: 'One more.' }] });
   } catch (error) {
     if (error instanceof OpenCodeGoAllowanceExceededError) {
       console.error(

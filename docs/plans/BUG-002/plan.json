@@ -1,0 +1,25 @@
+{
+  "featureId": "BUG-002",
+  "tasks": [
+    {
+      "id": "TASK-001",
+      "description": "Extract nested error.message (or JSON fallback) instead of String(error) in HttpClient.request and add regression tests in test/opencode-go.test.ts",
+      "acceptanceCriteria": [
+        "ACC-001: Nested error.message is surfaced in OpenCodeGoUsageLimitError without '[object Object]'.",
+        "ACC-002: Plain string error payloads continue to return the exact string.",
+        "ACC-003: Nested error objects without a string message serialize cleanly without '[object Object]'.",
+        "ACC-004: All kit verify checks (test, lint, typecheck, build) pass."
+      ],
+      "verification": {
+        "command": ["npx", "vitest", "run", "test/opencode-go.test.ts"],
+        "expectedStatus": "passed"
+      },
+      "dependencies": [],
+      "likelyFiles": ["src/transport/http.ts", "test/opencode-go.test.ts"],
+      "estimatedScope": "xs",
+      "risk": "low"
+    }
+  ],
+  "edges": [],
+  "verticalSlices": [["TASK-001"]]
+}

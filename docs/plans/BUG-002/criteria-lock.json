@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "featureId": "BUG-002",
+  "lockedAt": "2026-12-25T17:44:51.061Z",
+  "lockedBy": {
+    "kind": "agent",
+    "host": "gemini"
+  },
+  "entries": [
+    {
+      "taskId": "TASK-001",
+      "criteria": [
+        "ACC-001: Nested error.message is surfaced in OpenCodeGoUsageLimitError without '[object Object]'.",
+        "ACC-002: Plain string error payloads continue to return the exact string.",
+        "ACC-003: Nested error objects without a string message serialize cleanly without '[object Object]'.",
+        "ACC-004: All kit verify checks (test, lint, typecheck, build) pass."
+      ],
+      "criteriaHash": "0c50a4a8d5402628dd69a2eb7217f460b4f665ec342c300990f0438d3d4a5b8e"
+    }
+  ],
+  "lockHash": "b010299ce445f8b8cad50c7436f28bb272d7e6cc393fcf93c367e769e3d812b9"
+}

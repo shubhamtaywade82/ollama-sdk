@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "featureId": "BUG-002",
+  "answers": [
+    {
+      "questionId": "users",
+      "value": "SDK consumers (TypeScript/Node.js developers and coding agents) using OpenCodeGoClient or OllamaClient against HTTP endpoints returning nested JSON error objects",
+      "source": "user",
+      "answeredAt": "2026-12-25T17:44:36.139Z"
+    },
+    {
+      "questionId": "done",
+      "value": "ACC-001 to ACC-004 pass: nested error.message is surfaced cleanly, plain string error stays unchanged, objects without message serialize as JSON instead of [object Object], and kit verify passes",
+      "source": "user",
+      "answeredAt": "2026-12-25T17:44:36.139Z"
+    },
+    {
+      "questionId": "data-sensitivity",
+      "value": "none",
+      "source": "user",
+      "answeredAt": "2026-12-25T17:44:36.139Z"
+    },
+    {
+      "questionId": "auth-change",
+      "value": "no",
+      "source": "user",
+      "answeredAt": "2026-12-25T17:44:36.139Z"
+    },
+    {
+      "questionId": "production-impact",
+      "value": "no",
+      "source": "user",
+      "answeredAt": "2026-12-25T17:44:36.139Z"
+    },
+    {
+      "questionId": "rollback",
+      "value": "revert-deploy",
+      "source": "user",
+      "answeredAt": "2026-12-25T17:44:36.139Z"
+    },
+    {
+      "questionId": "schema-change",
+      "value": "none",
+      "source": "user",
+      "answeredAt": "2026-12-25T17:44:36.139Z"
+    },
+    {
+      "questionId": "node-framework",
+      "value": "none",
+      "source": "user",
+      "answeredAt": "2026-12-25T17:44:36.139Z"
+    }
+  ]
+}
