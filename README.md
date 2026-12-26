@@ -1331,7 +1331,7 @@ const client = new OllamaClient({
       name: 'nemotron-key',
       apiKey: process.env.OLLAMA_KEY_3!,
       baseUrl: 'https://ollama.com',
-      models: ['nemotron-3-super'],
+      models: ['nemotron-3.5-super'],
     },
   ],
 });
@@ -1367,7 +1367,7 @@ const client = new OllamaClient({
   modelBindings: {
     'gpt-oss:120b': 'supervisor',
     'minimax-m3': 'coder',
-    'nemotron-3-super': 'researcher',
+    'nemotron-3.5-super': 'researcher',
     // A model can also be bound to several credentials — failover applies between them:
     // 'gpt-oss:120b': ['supervisor', 'supervisor-backup'],
   },

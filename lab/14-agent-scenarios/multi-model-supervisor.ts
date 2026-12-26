@@ -27,7 +27,7 @@ function buildClient(cloudBaseUrl: string): { client: OllamaClient; roles: Recor
   const roles: Record<Role, string> = {
     supervisor: readEnv('OLLAMA_SUPERVISOR_MODEL', 'gpt-oss:120b'),
     coder: readEnv('OLLAMA_CODER_MODEL', 'minimax-m3'),
-    researcher: readEnv('OLLAMA_RESEARCHER_MODEL', 'nemotron-3-super'),
+    researcher: readEnv('OLLAMA_RESEARCHER_MODEL', 'nemotron-3.5-super'),
   };
 
   const client = new OllamaClient({
