@@ -33,7 +33,7 @@ Given three Ollama Cloud keys and Ollama's current library, this split gives goo
 | --- | ---------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | GPT-OSS 120B      | Supervisor — planning, tool selection, review | General-purpose reasoning model; drives the bulk of `Agent`'s plan → act → observe → re-plan loop.                                                        |
 | 2   | MiniMax M3        | Coder — autonomous, tool-heavy execution      | Documented by Ollama as a coding/agentic model with autonomous task decomposition and multi-step tool invocation — a good match for `ToolRegistry`-heavy work. |
-| 3   | Nemotron 3 Super  | Worker/researcher — long-running, multi-agent | 120B MoE, 12B active, 256K context, native tool/thinking support; Ollama documents it explicitly for "complex multi-agent applications" and high-volume workloads. |
+| 3   | Nemotron 3.5 Super | Worker/researcher — long-running, multi-agent | 120B total, 12B active, 256K context on Ollama Cloud, tool and thinking support. It replaces Nemotron 3 Super, which Ollama Cloud retires on January 13, 2027.     |
 
 ```
                           AGENT ORCHESTRATOR
@@ -48,7 +48,7 @@ Given three Ollama Cloud keys and Ollama's current library, this split gives goo
                         │                   │
                         ▼                   ▼
                  ┌──────────────┐    ┌────────────────┐
-                 │  MiniMax M3  │    │ Nemotron 3     │
+                 │  MiniMax M3  │    │ Nemotron 3.5   │
                  │    CODER     │    │ Super WORKER   │
                  └──────────────┘    └────────────────┘
 ```
@@ -56,25 +56,17 @@ Given three Ollama Cloud keys and Ollama's current library, this split gives goo
 ### Why not spend a slot on GPT-OSS 20B
 
 `gpt-oss:20b` is useful, but `{GPT-OSS 120B, GPT-OSS 20B, MiniMax M3}` gives only two
-model families across three keys. `{GPT-OSS 120B, MiniMax M3, Nemotron 3 Super}` gives
+model families across three keys. `{GPT-OSS 120B, MiniMax M3, Nemotron 3.5 Super}` gives
 three distinct families, which is strictly more informative for evaluating this SDK
 against different providers' agentic behavior — model diversity, not just capability, is
 the point of spending a key on a fourth-plus model.
-
-### Why not Nemotron 3 Ultra (yet)
-
-Nemotron 3 Ultra (550B total / 55B active, 1M-token context, built for long-running
-coding agents and deep research) would in principle outrank Nemotron 3 Super for this
-workload. But per the governing principle above: don't commit a scarce key to it until
-you've confirmed your account can actually call it under your plan. If it isn't
-reachable, it stays a "would be nice" rather than part of the 3-key plan.
 
 ### Shortlist for reference
 
 | Tier                                        | Models                                    |
 | -------------------------------------------- | ------------------------------------------ |
-| A — commit a key                             | `gpt-oss:120b`, `minimax-m3`, `nemotron-3-super` |
-| B — benchmark opportunistically if reachable | `nemotron-3-ultra`, `gpt-oss:20b`          |
+| A — commit a key                             | `gpt-oss:120b`, `minimax-m3`, `nemotron-3.5-super` |
+| B — benchmark opportunistically if reachable | `gpt-oss:20b`                              |
 | C — cheap workers for later, not initial slots | `gemma4:31b`, `nemotron-3-nano:30b`      |
 
 Model tags above are illustrative — always confirm the exact tag your account exposes
@@ -104,14 +96,14 @@ const client = new OllamaClient({
   modelBindings: {
     'gpt-oss:120b': 'supervisor',
     'minimax-m3': 'coder',
-    'nemotron-3-super': 'researcher',
+    'nemotron-3.5-super': 'researcher',
   },
 });
 
 const roles = {
   supervisor: 'gpt-oss:120b',
   coder: 'minimax-m3',
-  researcher: 'nemotron-3-super',
+  researcher: 'nemotron-3.5-super',
 } as const;
 
 // Your own orchestration layer decides routing — the client resolves the right
@@ -146,7 +138,7 @@ benchmark against what this SDK actually exercises, and score each model against
                               │
        ┌──────────────────────┼──────────────────────┐
        ▼                      ▼                      ▼
-   GPT-OSS 120B          MiniMax M3           Nemotron 3 Super
+   GPT-OSS 120B          MiniMax M3          Nemotron 3.5 Super
        │                      │                      │
        └──────────────────────┼──────────────────────┘
                               ▼
