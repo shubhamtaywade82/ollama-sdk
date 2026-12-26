@@ -1,12 +1,12 @@
 <!--
-Pinned from https://docs.ollama.com/api/anthropic-compatibility.md on 2026-12-21 (source SHA: ad3e6bc06bc36551fd78a0c7288239bd490ab2b9).
+Pinned from https://docs.ollama.com/api/anthropic-compatibility.md on 2026-12-26 (source SHA: 74d2531df97827c4dad9e3fd1d4954eadd41d9c4).
 Offline fallback for scripts/verify-contract-parity.ts. Fetched as markdown so the
 `[x]` / `[ ]` checkbox state (supported vs explicitly unsupported) is preserved.
 The source SHA is the last upstream commit touching ollama/ollama docs/api/anthropic-compatibility.mdx;
 the rendered twin differs from that source in site plumbing only (it prefixes the
 site's llms.txt index preamble, unwraps Mintlify CodeGroup components, and appends
 `.md` to internal doc links) — all parse-neutral for parity verification and
-endpoint discovery. Refreshed to upstream ad3e6bc (docs: document anthropic messages in openapi (#20391)).
+endpoint discovery. Refreshed to upstream 74d2531 (anthropic: report context limits on /v1/messages (#20774)).
 Inline base64 image payloads are elided.
 -->
 ---
@@ -325,8 +325,16 @@ See the [Claude Code guide](https://docs.ollama.com/integrations/claude-code.md)
 * [x] `role`
 * [x] `model`
 * [x] `content` (text, tool\_use, thinking blocks)
-* [x] `stop_reason` (end\_turn, max\_tokens, tool\_use)
+* [x] `stop_reason` (end\_turn, max\_tokens, model\_context\_window\_exceeded, tool\_use)
 * [x] `usage` (input\_tokens, output\_tokens)
+
+#### Context limits
+
+For local models, `/v1/messages` keeps the full conversation. If the prompt leaves no room for a response in the [context window](/context-length), Ollama returns HTTP 400 with an `invalid_request_error` and a `prompt is too long` message. This also applies when `stream` is enabled.
+
+If the prompt fits, generation can start even when `max_tokens` exceeds the remaining space. If the window fills first, Ollama returns the partial response with `stop_reason` set to `model_context_window_exceeded`. Reaching the requested output limit returns `max_tokens`. In a stream, the final `message_delta` event carries the stop reason.
+
+If web search results leave no room to continue, Ollama returns the completed search results with `stop_reason` set to `model_context_window_exceeded`. The client can compact the conversation and retry.
 
 #### Streaming events
 

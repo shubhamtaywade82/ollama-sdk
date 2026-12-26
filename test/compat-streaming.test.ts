@@ -411,6 +411,31 @@ describe('Anthropic compatibility streaming', () => {
     expect(final.usage).toEqual({ input_tokens: 4, output_tokens: 8 });
   });
 
+  it('preserves model_context_window_exceeded stop_reason on Anthropic message_delta', async () => {
+    const fetchMock = sseFetchMock([
+      'event: message_start\ndata: {"type":"message_start","message":{"id":"msg_ctx","type":"message","role":"assistant","model":"qwen3","content":[],"stop_reason":null,"usage":{"input_tokens":128,"output_tokens":0}}}\n\n',
+      'event: content_block_start\ndata: {"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}\n\n',
+      'event: content_block_delta\ndata: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Partial"}}\n\n',
+      'event: content_block_stop\ndata: {"type":"content_block_stop","index":0}\n\n',
+      'event: message_delta\ndata: {"type":"message_delta","delta":{"stop_reason":"model_context_window_exceeded","stop_sequence":null},"usage":{"output_tokens":16}}\n\n',
+      'event: message_stop\ndata: {"type":"message_stop"}\n\n',
+    ]);
+    const client = new OllamaClient({ fetch: fetchMock as never });
+    const stream = await client.anthropic.messages({
+      model: 'qwen3',
+      max_tokens: 64,
+      messages: [{ role: 'user', content: 'long prompt' }],
+      stream: true,
+    });
+    for await (const _event of stream) {
+      // Drain stream so finalResult captures the terminal message_delta stop_reason.
+    }
+    const final = await stream.finalResult;
+    expect(final.content[0]).toEqual({ type: 'text', text: 'Partial' });
+    expect(final.stop_reason).toBe('model_context_window_exceeded');
+    expect(final.usage).toEqual({ input_tokens: 128, output_tokens: 16 });
+  });
+
   it('preserves unknown Anthropic SSE events for forward compatibility', async () => {
     const fetchMock = sseFetchMock([
       'event: future_event\ndata: {"type":"future_event","value":{"new_field":true}}\n\n',

@@ -26,8 +26,8 @@
       "path": "docs/upstream/ollama-anthropic-compatibility.mdx",
       "upstream": "https://docs.ollama.com/api/anthropic-compatibility",
       "upstreamPath": "docs/api/anthropic-compatibility.mdx",
-      "pinnedSha": "ad3e6bc06bc36551fd78a0c7288239bd490ab2b9",
-      "pinnedAt": "2026-12-21"
+      "pinnedSha": "74d2531df97827c4dad9e3fd1d4954eadd41d9c4",
+      "pinnedAt": "2026-12-26"
     },
     {
       "id": "native-docs",
