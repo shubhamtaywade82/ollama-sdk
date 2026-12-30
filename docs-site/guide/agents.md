@@ -34,6 +34,9 @@ const result = await agent.run({
 
 console.log(result.finalMessage.content);
 console.log(`Completed in ${result.totalIterations} turns`);
+if (result.stopReason !== 'answered') {
+  console.warn(`Reply was ${result.stopReason}; do not treat it as finished.`);
+}
 
 // Inspect every turn:
 for (const turn of result.turns) {

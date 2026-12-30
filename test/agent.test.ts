@@ -227,3 +227,36 @@ describe('Agent tool preflight and context management', () => {
     expect(requests[0]?.options?.num_ctx).toBe(16384);
   });
 });
+
+describe('Agent stop reason', () => {
+  async function runWith(reply: Record<string, unknown>) {
+    const client = { chat: vi.fn().mockResolvedValue(reply) };
+    const agent = new Agent(client, { validateToolCapability: false });
+    return agent.run({ model: 'llama3.2', messages: [{ role: 'user', content: 'go' }] });
+  }
+
+  it('reports a finished reply as answered', async () => {
+    const result = await runWith({
+      message: { role: 'assistant', content: 'done' },
+      done_reason: 'stop',
+    });
+    expect(result.stopReason).toBe('answered');
+  });
+
+  it('reports a reply cut off at the length limit as truncated, not answered', async () => {
+    const result = await runWith({
+      message: { role: 'assistant', content: 'The first half of' },
+      done_reason: 'length',
+    });
+    expect(result.stopReason).toBe('truncated');
+    expect(result.finalMessage.content).toBe('The first half of');
+  });
+
+  it('reports a reply with no text and no tool call as empty', async () => {
+    const result = await runWith({
+      message: { role: 'assistant', content: '   ' },
+      done_reason: 'stop',
+    });
+    expect(result.stopReason).toBe('empty');
+  });
+});

@@ -13,8 +13,17 @@ export interface AgentTurn {
   readonly toolResults?: readonly ToolExecutionResult[] | undefined;
 }
 
+/**
+ * Why a run ended. `truncated`: the last reply hit the length limit
+ * (`done_reason: 'length'`). `empty`: it had no text and no tool call.
+ * Neither is a finished answer.
+ */
+export type AgentStopReason = 'answered' | 'truncated' | 'empty';
+
 export interface AgentResult {
   readonly finalMessage: Message;
+  /** Set by `Agent.run`; see {@link AgentStopReason}. */
+  readonly stopReason?: AgentStopReason | undefined;
   readonly turns: readonly AgentTurn[];
   readonly totalIterations: number;
 }
