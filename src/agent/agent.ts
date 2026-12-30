@@ -40,7 +40,7 @@ export interface AgentChatClient {
     readonly think?: ThinkValue | undefined;
     readonly stream?: false | undefined;
     readonly signal?: AbortSignal | undefined;
-  }): Promise<{ readonly message: Message }>;
+  }): Promise<{ readonly message: Message; readonly done_reason?: string | undefined }>;
 }
 
 /** Cap on the `signature` carried by {@link OllamaAgentToolLoopError} — enough to
