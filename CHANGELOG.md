@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.32.1](https://github.com/shubhamtaywade82/ollama-sdk/compare/v1.32.0...v1.32.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **agent:** report a cut-off or empty reply as not answered ([#221](https://github.com/shubhamtaywade82/ollama-sdk/issues/221)) ([95a3c02](https://github.com/shubhamtaywade82/ollama-sdk/commit/95a3c02faf2f6e03e8e04d8aca8ea8b538cb8324))
+
 ## [1.32.0](https://github.com/shubhamtaywade82/ollama-sdk/compare/v1.31.0...v1.32.0) (2026-12-25)
 
 
