@@ -98,7 +98,7 @@ jobs:
 
       - name: Run standalone ci-agent bounded autofix
         if: steps.guard.outputs.available == 'true' && steps.pr.outputs.number != ''
-        uses: shubhamtaywade82/ci-agent/action@a642b828d70946f726c8cf9dd55bb38078befd75
+        uses: shubhamtaywade82/ci-agent/action@fd982a433e85cc8398d9377f1b25456c87dde3bd
         with:
           mode: fix
           config: .nemesis/ci-agent.yml
