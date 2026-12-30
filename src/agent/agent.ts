@@ -21,7 +21,14 @@ import { ensureToolCallIds } from '../tools/tool-call-id.js';
 import type { ModelCapabilities } from '../capabilities/capabilities.js';
 import type { Message, ModelOptions, ThinkValue, ToolCall, ToolDefinition } from '../types.js';
 import type { ToolRegistry } from '../tools/registry.js';
-import type { AgentConfig, AgentHooks, AgentResult, AgentRunInput, AgentTurn } from './types.js';
+import type {
+  AgentConfig,
+  AgentHooks,
+  AgentResult,
+  AgentRunInput,
+  AgentStopReason,
+  AgentTurn,
+} from './types.js';
 
 export interface AgentChatClient {
   capabilities?: ((model: string, signal?: AbortSignal) => Promise<ModelCapabilities>) | undefined;
@@ -76,6 +83,13 @@ function reportableSignature(signature: string): string {
   return signature.length <= SIGNATURE_REPORT_LIMIT
     ? signature
     : `${signature.slice(0, SIGNATURE_REPORT_LIMIT)}…`;
+}
+
+function stopReasonOf(message: Message, doneReason: string | undefined): AgentStopReason {
+  if (doneReason === 'length') return 'truncated';
+  const hasToolCall = (message.tool_calls?.length ?? 0) > 0;
+  if (!hasToolCall && (message.content ?? '').trim().length === 0) return 'empty';
+  return 'answered';
 }
 
 /**
@@ -209,7 +223,11 @@ export class Agent {
             const finalTurn: AgentTurn = { iteration, message: assistantMessage };
             turns.push(finalTurn);
             this.hooks?.onTurnEnd?.(finalTurn);
-            return { done: true as const, finalMessage: assistantMessage };
+            return {
+              done: true as const,
+              finalMessage: assistantMessage,
+              stopReason: stopReasonOf(assistantMessage, response.done_reason),
+            };
           }
 
           if (
@@ -273,7 +291,12 @@ export class Agent {
       );
 
       if (outcome.done) {
-        return { finalMessage: outcome.finalMessage, turns, totalIterations: iteration };
+        return {
+          finalMessage: outcome.finalMessage,
+          stopReason: outcome.stopReason,
+          turns,
+          totalIterations: iteration,
+        };
       }
     }
 

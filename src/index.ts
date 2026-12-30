@@ -470,6 +470,7 @@ export {
   type AgentConfig,
   type AgentHooks,
   type AgentResult,
+  type AgentStopReason,
   type AgentRunInput,
   type AgentTurn,
   type AgentChatClient,
